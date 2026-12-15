@@ -155,16 +155,6 @@
   .stage p{color:var(--muted);font-size:.87rem}
   .stage code{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--ink);background:rgba(0,0,0,.3);padding:1px 5px;border-radius:4px}
 
-  /* decisions */
-  .dec-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-  @media(max-width:860px){.dec-grid{grid-template-columns:1fr}}
-  .dec{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--surface)}
-  .dec .dk{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--warm)}
-  .dec h4{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.2rem;margin:8px 0}
-  .dec p{color:var(--muted);font-size:.92rem}
-  pre.code{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.55;color:#cfe0db;background:#050c0b;border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
-  pre.code .c{color:var(--muted-2)} pre.code .k{color:var(--accent)} pre.code .s{color:var(--warm)}
-
   /* providers table */
   .tbl{width:100%;border-collapse:collapse;font-size:.93rem}
   .tbl th{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);text-align:left;font-weight:400;padding:0 14px 12px}
@@ -199,7 +189,7 @@
   .req .rk{display:inline-block;min-width:150px;color:var(--accent-dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
 
   /* grid cells may shrink below their content (code blocks scroll instead of widening the page) */
-  .dec-grid>*,.pipe>*,.inst-cards>*,.status-grid>*,.why-grid>*,.demo-grid>*,.hero-grid>*,.gal>*,.inst-grid>*{min-width:0}
+  .pipe>*,.inst-cards>*,.status-grid>*,.why-grid>*,.demo-grid>*,.hero-grid>*,.gal>*,.inst-grid>*{min-width:0}
 
   /* status */
   .status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
@@ -376,36 +366,11 @@
       </div>
     </section>
 
-    <!-- DECISIONS -->
-    <section id="decisions">
-      <div class="sec-head reveal">
-        <div>
-          <div class="sec-kicker">// 05 — Engineering notes</div>
-          <h2 class="sec-title">Design decisions</h2>
-        </div>
-        <p class="sec-note">Places where the obvious approach would have been wrong.</p>
-      </div>
-      <div class="dec-grid">
-        <div class="dec reveal"><div class="dk">correctness</div><h4>The answer key is computed, not generated</h4>
-          <p>For click-on-the-figure questions the model only names a target, such as <span class="mono">"argmin"</span>, <span class="mono">"root"</span> or <span class="mono">{"bfs":"A","index":4}</span>. The extension solves it: grid search plus golden-section refinement, root bracketing with bisection (so the poles of <span class="mono">tan x</span> aren't counted as roots), and real BFS/DFS. A hallucinated answer key can't mark you wrong.</p></div>
-        <div class="dec reveal"><div class="dk">security</div><h4>LLM output is never executed</h4>
-          <p>MV3 forbids <span class="mono">eval</span> anyway, but it's also the right call: expressions are tokenized, parsed to an AST and compiled to closures over a whitelist of maths functions. <span class="mono">"import os"</span> or <span class="mono">"constructor"</span> simply fail to parse, and the question is dropped.</p></div>
-        <div class="dec reveal"><div class="dk">rendering</div><h4>One SDF primitive draws everything</h4>
-          <p>Lines, points, arrows and rings are all capsules: one instanced quad, one distance function, crisp at any DPR. Contour lines come from the derivative in the fragment shader rather than marching squares.</p>
-<pre class="code"><span class="c">// fragment: viridis + analytic contour lines</span>
-<span class="k">let</span> k = t * h.contours;
-<span class="k">let</span> line = <span class="s">abs</span>(<span class="s">fract</span>(k - 0.5) - 0.5) / <span class="s">max</span>(<span class="s">fwidth</span>(k), 1e-5);
-col = <span class="s">mix</span>(col, <span class="s">vec3f</span>(1.0), (1.0 - <span class="s">min</span>(line, 1.0)) * 0.35);</pre></div>
-        <div class="dec reveal"><div class="dk">ux</div><h4>Don't spoil the question</h4>
-          <p>Free-text chat is always available, even mid-question. While a question is open, the system prompt carries the answer with an explicit instruction to help you think without revealing it, so "I don't get the question" gets a rephrase, not the answer.</p></div>
-      </div>
-    </section>
-
     <!-- PROVIDERS -->
     <section id="providers">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 06 — Bring your own brain</div>
+          <div class="sec-kicker">// 05 — Bring your own brain</div>
           <h2 class="sec-title">Model backends</h2>
         </div>
         <p class="sec-note">Switchable in settings. Transcripts only leave the browser if you pick an API.</p>
@@ -425,7 +390,7 @@ col = <span class="s">mix</span>(col, <span class="s">vec3f</span>(1.0), (1.0 - 
     <section id="install">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 07 — Get it</div>
+          <div class="sec-kicker">// 06 — Get it</div>
           <h2 class="sec-title">Install</h2>
         </div>
         <p class="sec-note">Nothing to build and no Node or npm: download it, point Chrome at the folder, done. Works in Chrome, Edge, Brave and Arc on Windows, macOS and Linux.</p>
@@ -464,7 +429,7 @@ col = <span class="s">mix</span>(col, <span class="s">vec3f</span>(1.0), (1.0 - 
     <section id="status">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 08 — Honest status</div>
+          <div class="sec-kicker">// 07 — Honest status</div>
           <h2 class="sec-title">Where it stands</h2>
         </div>
         <p class="sec-note">Early release. Here's what's verified, what isn't yet, and what's next.</p>
