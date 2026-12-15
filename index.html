@@ -191,6 +191,45 @@
   /* grid cells may shrink below their content (code blocks scroll instead of widening the page) */
   .pipe>*,.inst-cards>*,.status-grid>*,.why-grid>*,.demo-grid>*,.hero-grid>*,.gal>*,.inst-grid>*{min-width:0}
 
+
+  /* features */
+  .feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+  @media(max-width:980px){.feat-grid{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:620px){.feat-grid{grid-template-columns:1fr}}
+  .feat{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--surface)}
+  .feat .fi{font-size:22px} .feat h4{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.15rem;margin:10px 0 6px} .feat p{color:var(--muted);font-size:.92rem}
+  .qtypes{margin-top:20px;color:var(--muted);font-size:.92rem} .qtypes .rk{color:var(--accent-dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em;margin-right:10px}
+  /* faq */
+  .faq{display:grid;gap:10px;max-width:880px}
+  .faq details{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:0 20px}
+  .faq summary{cursor:pointer;list-style:none;padding:17px 0;font-weight:600;display:flex;justify-content:space-between;gap:16px}
+  .faq summary::-webkit-details-marker{display:none}
+  .faq summary::after{content:"+";font-family:'JetBrains Mono',monospace;color:var(--accent);font-size:1.2rem;line-height:1}
+  .faq details[open] summary::after{content:"–"}
+  .faq details p{color:var(--muted);font-size:.93rem;padding:0 0 18px}
+  .faq a{color:var(--accent)}
+  /* downloads map */
+  .dm{border:1px solid var(--line);border-radius:18px;background:#05090a;padding:22px}
+  .dm-head{display:flex;gap:34px;flex-wrap:wrap;margin-bottom:16px}
+  .dm-stat{display:flex;flex-direction:column}
+  .dm-stat b{font-family:'Bricolage Grotesque',sans-serif;font-size:1.9rem;font-weight:700;color:var(--ink);line-height:1.1}
+  .dm-stat span{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2)}
+  .dm-stage{position:relative}
+  .dm-stage canvas{display:block;width:100%}
+  .dm-tip{position:absolute;pointer-events:none;background:rgba(7,16,15,.92);border:1px solid var(--line-strong);border-radius:8px;padding:5px 10px;font-size:12.5px;white-space:nowrap}
+  .dm-msg{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(7,16,15,.85);border:1px solid var(--line-strong);border-radius:12px;padding:12px 18px;color:var(--muted);font-size:.93rem;text-align:center}
+  .dm-legend{display:flex;flex-wrap:wrap;gap:8px 22px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:.88rem}
+  .dm-legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:8px;vertical-align:-1px}
+  .dm-timeline{display:flex;align-items:center;gap:14px;margin-top:16px}
+  .dm-play{width:40px;height:40px;border-radius:50%;border:1px solid var(--line-strong);background:var(--surface);color:var(--accent);cursor:pointer;font-size:13px;flex:0 0 auto}
+  .dm-play:hover:not(:disabled){border-color:var(--accent)} .dm-play:disabled{opacity:.4;cursor:default}
+  .dm-track{position:relative;flex:1;height:34px}
+  .dm-hist{position:absolute;inset:0;width:100%;height:34px}
+  .dm-track input{position:absolute;left:0;right:0;bottom:-6px;width:100%;accent-color:var(--steady,#ff7a1f);background:transparent}
+  .dm-when{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);min-width:150px;text-align:right}
+  @media(max-width:640px){.dm{padding:14px}.dm-when{min-width:0;font-size:11px}.dm-head{gap:20px}.dm-stat b{font-size:1.4rem}}
+  .feat-grid>*,.faq>*{min-width:0}
+
   /* status */
   .status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
   @media(max-width:980px){.status-grid{grid-template-columns:1fr}}
@@ -229,11 +268,11 @@
       <a href="https://sharveshsubhash.github.io/portfolio/" class="mark"><span class="dot"></span>SHARVESH&nbsp;SUBHASH</a>
       <button class="burger" id="burger" aria-label="menu"><span></span><span></span><span></span></button>
       <div class="nav-links" id="navlinks">
-        <a href="#demo">/demo</a>
-        <a href="#visuals">/visuals</a>
-        <a href="#how">/how-it-works</a>
+        <a href="#demo">/how-to-use</a>
+        <a href="#features">/features</a>
         <a href="#install">/install</a>
-        <a href="#status">/status</a>
+        <a href="#downloads">/downloads</a>
+        <a href="#faq">/faq</a>
         <a href="https://sharveshsubhash.github.io/portfolio/#projects">/portfolio</a>
         <a href="#install" class="nav-cta" data-cta>Get it ↓</a>
       </div>
@@ -247,10 +286,10 @@
         <div class="crumb"><a href="https://sharveshsubhash.github.io/portfolio/">~/sharvesh</a> / <a href="https://sharveshsubhash.github.io/portfolio/#projects">work</a> / lecture-buddy</div>
         <div class="hero-grid">
           <div>
-            <div class="eyebrow">Chrome extension · WebGPU · On-device AI</div>
+            <div class="eyebrow">Free Chrome extension · for technical lectures</div>
             <h1 class="title">LECTURE<span class="l2">BUDDY</span></h1>
             <p class="lede">A study partner that <em>watched the lecture with you</em>, and wants to talk about it.</p>
-            <p class="hero-sub">It reads the transcript of any technical YouTube lecture and walks back through it like a friend would: questions in order, hints, "wait, why?" follow-ups, and figures you can poke at. The visuals render with WebGPU, and the language model can run entirely on your own GPU.</p>
+            <p class="hero-sub">Open any technical YouTube lecture and Lecture Buddy talks it through with you like a friend would: questions in order, hints when you're stuck, "wait, why?" follow-ups, and figures you can play with. It's free, and the AI can run privately on your own computer.</p>
             <div class="hero-actions">
               <a href="#demo" class="btn btn-primary">Try the live demo →</a>
               <a href="#install" class="btn btn-ghost" data-cta>Install for Chrome ↓</a>
@@ -259,46 +298,26 @@
               <span class="chip"><b>Free</b> download</span>
               <span class="chip">v<b data-version>0.2.0</b></span>
               <span class="chip">Chrome <b>121+</b></span>
-              <span class="chip">LLM <b>on-device</b> or API</span>
+              <span class="chip">AI runs <b>on your computer</b></span>
             </div>
           </div>
           <div class="hero-viz reveal">
-            <div class="hud tl">LOSS&nbsp;SURFACE&nbsp;//&nbsp;<b>LIVE</b></div>
-            <div id="hero-viz" data-lb-viz='{"kind":"surface","expr":"(x-1)^2 + 10*(y+0.5)^2","x":[-2,3],"y":[-2,1.5],"lr":0.045,"title":"Drawn live by the extension’s own renderer. Click anywhere."}'></div>
+            <div class="hud tl">TRY&nbsp;IT&nbsp;//&nbsp;<b>LIVE</b></div>
+            <div id="hero-viz" data-lb-viz='{"kind":"surface","expr":"(x-1)^2 + 10*(y+0.5)^2","x":[-2,3],"y":[-2,1.5],"lr":0.045,"title":"A figure from a quiz question. Click anywhere to drop a ball."}'></div>
             <div class="hud br">gradient&nbsp;descent&nbsp;·&nbsp;<b>click to drop a ball</b></div>
           </div>
         </div>
       </div>
     </header>
 
-    <!-- WHY -->
-    <section id="why">
-      <div class="why-grid reveal">
-        <div>
-          <div class="sec-kicker">// 01 — Why</div>
-          <p class="big" style="margin-top:18px">Watching a lecture feels like learning. <em>Being asked about it</em> is what makes it stick.</p>
-        </div>
-        <div class="body">
-          <p>Retrieval practice, recalling material instead of re-reading it, is one of the most robust findings in learning research. YouTube has excellent lectures, but no one asks you anything after them.</p>
-          <p>Lecture Buddy fills that gap with the conversation you'd have with a classmate on the walk out: <strong>"okay, around 12:40 when she derived the update rule — why does that blow up for a big step size?"</strong> If you get it wrong, it offers a hint, then a second try, then sends the video back to that moment.</p>
-          <div class="stat-grid">
-            <div class="stat"><div class="n">6</div><div class="l">Question formats</div></div>
-            <div class="stat"><div class="n">6</div><div class="l">Interactive visual kinds</div></div>
-            <div class="stat"><div class="n">0</div><div class="l">Servers needed (on-device mode)</div></div>
-            <div class="stat"><div class="n">4</div><div class="l">Model backends</div></div>
-          </div>
-        </div>
-      </div>
-    </section>
-
     <!-- DEMO -->
     <section id="demo">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 02 — Live demo</div>
-          <h2 class="sec-title">Take the quiz</h2>
+          <div class="sec-kicker">// 01 — How to use it</div>
+          <h2 class="sec-title">Try it right here</h2>
         </div>
-        <p class="sec-note">This is the real side panel, running in demo mode on a short sample lecture about gradient descent. No install, no model download.</p>
+        <p class="sec-note">This is the real Lecture Buddy panel, running on a short sample lecture about gradient descent. Nothing to install to try it.</p>
       </div>
       <div class="demo-grid">
         <div class="device reveal">
@@ -307,35 +326,55 @@
         </div>
         <div class="reveal">
           <ol class="steps">
-            <li><h4>Pick a scope</h4><p>"What I've watched", "the whole video" or "the last 5 minutes". In the demo, hit <span class="mono" style="color:var(--accent)">The whole video</span>.</p></li>
+            <li><h4>Open a lecture, click 🧠 Quiz me</h4><p>The button sits under any YouTube video, or click the Lecture Buddy icon in Chrome's toolbar. Then choose what to go over: what you've watched so far, the whole video, or the last 5 minutes. In the demo, hit <span class="mono" style="color:var(--accent)">The whole video</span>.</p></li>
             <li><h4>Answer by clicking the figure</h4><p>Some questions are answered on the visual itself: click the minimum of a loss surface, the 4th node BFS visits, the bar that's already in its final place.</p></li>
             <li><h4>Get it wrong on purpose</h4><p>Multiple choice gives you a hint and a second try. After that you get the explanation and a <span class="mono" style="color:var(--accent)">⏪ Rewatch</span> button that seeks the video to the exact timestamp.</p></li>
             <li><h4>Keep playing after answering</h4><p>The figure stays live: run gradient descent with a learning rate that's too big, animate BFS, step through bubble sort, watch k-means converge.</p></li>
             <li><h4>Wrap up</h4><p>A score, the moments worth rewatching, and a "redo my mistakes" round with reshuffled options.</p></li>
           </ol>
-          <div class="note">The demo uses 8 hand-written questions. With a model connected (on-device or API), questions are generated from the lecture you're watching, and the free-text chat, recaps and short-answer grading switch on.</div>
+          <div class="note">The demo uses 8 ready-made questions. In the real extension the questions are written from the lecture you're watching, and you can also chat, ask for recaps and answer in your own words.</div>
         </div>
       </div>
+    </section>
+
+    <!-- FEATURES -->
+    <section id="features">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">// 02 — What it does</div>
+          <h2 class="sec-title">Like studying with a friend</h2>
+        </div>
+        <p class="sec-note">Watching a lecture feels like learning; being asked about it is what makes it stick.</p>
+      </div>
+      <div class="feat-grid">
+        <div class="feat reveal"><div class="fi">🎯</div><h4>Questions in order</h4><p>It walks back through the lecture moment by moment, and every question links to the time it came up.</p></div>
+        <div class="feat reveal"><div class="fi">💡</div><h4>Hints, not spoilers</h4><p>Wrong first answer? You get a nudge and a second try before the explanation.</p></div>
+        <div class="feat reveal"><div class="fi">⏪</div><h4>Rewatch in one click</h4><p>Every explanation has a button that jumps the video back to that exact moment.</p></div>
+        <div class="feat reveal"><div class="fi">🤔</div><h4>Ask “wait, why?”</h4><p>Type any question at any time. Answers come from the lecture itself, without giving away the question you're on.</p></div>
+        <div class="feat reveal"><div class="fi">⏸</div><h4>Check-ins while you watch</h4><p>Turn it on and it pauses every few minutes for one quick question about what you just saw.</p></div>
+        <div class="feat reveal"><div class="fi">📈</div><h4>Adapts to you</h4><p>Gets harder when you're on a roll and easier when you're not. Ends with the moments worth rewatching.</p></div>
+      </div>
+      <div class="qtypes reveal"><span class="mono rk">question types</span> multiple choice · true / false · put in order · numbers · explain in your own words · click the answer on the figure</div>
     </section>
 
     <!-- VISUALS -->
     <section id="visuals">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 03 — Visual engine</div>
-          <h2 class="sec-title">Figures you can touch</h2>
+          <div class="sec-kicker">// 03 — Figures</div>
+          <h2 class="sec-title">Figures you can play with</h2>
         </div>
-        <p class="sec-note">The model writes a small JSON spec; the extension validates it and renders it here. Every mark is an instanced quad with signed-distance antialiasing; scalar fields are a fragment-shader heatmap with analytic contours.</p>
+        <p class="sec-note">For maths, algorithms and machine learning, questions come with figures you can click, drag and animate. Some questions you answer by clicking on the figure itself.</p>
       </div>
       <div class="gal-tools reveal">
-        <span>renderer:</span>
+        <span>drawing with:</span>
         <div class="switch"><button id="r-gpu" class="on">WebGPU</button><button id="r-2d">Canvas2D fallback</button></div>
         <span id="gpu-status" style="color:var(--muted-2)"></span>
       </div>
       <div class="gal" id="gal">
-        <div class="gcard reveal"><div class="gk">plot</div><h4>Which curve is σ′(x)?</h4><p class="gd">Function plots with hover readout. Expressions go through a safe parser, never <span class="mono">eval</span>.</p>
+        <div class="gcard reveal"><div class="gk">plot</div><h4>Which curve is σ′(x)?</h4><p class="gd">Function plots with hover readout. Hover to read values.</p>
           <div data-lb-viz='{"kind":"plot","curves":[{"expr":"sigmoid(x)","label":"A"},{"expr":"tanh(x)","label":"B"},{"expr":"sigmoid(x)*(1-sigmoid(x))","label":"C"}],"x":[-6,6]}'></div></div>
-        <div class="gcard reveal"><div class="gk">surface</div><h4>Rosenbrock + momentum</h4><p class="gd">Drop balls, tune learning rate and momentum, watch it crawl along the banana valley or diverge.</p>
+        <div class="gcard reveal"><div class="gk">surface</div><h4>Rosenbrock + momentum</h4><p class="gd">Drop balls, tune the learning rate and momentum, and watch them crawl along the valley, or fly off when the step is too big.</p>
           <div data-lb-viz='{"kind":"surface","expr":"(1-x)^2 + 100*(y-x^2)^2","x":[-2,2],"y":[-1,3],"lr":0.001,"momentum":0.9,"start":[-1.5,2.5]}'></div></div>
         <div class="gcard reveal"><div class="gk">graph</div><h4>BFS vs DFS</h4><p class="gd">Tree or force layout, weighted and directed edges, draggable nodes, animated traversals.</p>
           <div data-lb-viz='{"kind":"graph","nodes":["A","B","C","D","E","F","G"],"edges":[["A","B"],["A","C"],["B","D"],["B","E"],["C","F"],["E","G"]],"layout":"tree","root":"A"}'></div></div>
@@ -348,49 +387,11 @@
       </div>
     </section>
 
-    <!-- HOW -->
-    <section id="how">
-      <div class="sec-head reveal">
-        <div>
-          <div class="sec-kicker">// 04 — Architecture</div>
-          <h2 class="sec-title">How it works</h2>
-        </div>
-        <p class="sec-note">A Manifest V3 extension: content scripts on YouTube, a side panel that hosts the conversation, and the LLM in a Web Worker.</p>
-      </div>
-      <div class="pipe reveal">
-        <div class="stage"><div class="sn">01 · capture</div><h4>Transcript</h4><p>Captions the player already loaded (a page-world hook catches <code>/api/timedtext</code>), then the caption track, then YouTube's own transcript panel, then paste.</p></div>
-        <div class="stage"><div class="sn">02 · chunk</div><h4>Timestamped chunks</h4><p>~4 min / 450 words each, so a 3B model stays inside a 4k context and every question points at a real moment.</p></div>
-        <div class="stage"><div class="sn">03 · generate</div><h4>Constrained decoding</h4><p>Questions come back as JSON matching a schema enforced token-by-token by XGrammar. A small model can't emit malformed output.</p></div>
-        <div class="stage"><div class="sn">04 · verify</div><h4>Validate &amp; solve</h4><p>Bad options, unparseable maths and figure-less "which curve…" questions are dropped. Click targets are solved numerically.</p></div>
-        <div class="stage"><div class="sn">05 · talk</div><h4>Conversation</h4><p>Hints, retries, grading by meaning, "why?" answered from retrieved excerpts, and adaptive difficulty.</p></div>
-      </div>
-    </section>
-
-    <!-- PROVIDERS -->
-    <section id="providers">
-      <div class="sec-head reveal">
-        <div>
-          <div class="sec-kicker">// 05 — Bring your own brain</div>
-          <h2 class="sec-title">Model backends</h2>
-        </div>
-        <p class="sec-note">Switchable in settings. Transcripts only leave the browser if you pick an API.</p>
-      </div>
-      <table class="tbl reveal">
-        <thead><tr><th>Backend</th><th>Runs where</th><th>Cost</th><th>Notes</th></tr></thead>
-        <tbody>
-          <tr><td>On-device <span class="y">(default)</span></td><td>Your GPU, via MLC WebLLM in a Web Worker</td><td>Free after a one-time download</td><td>Qwen2.5-3B is ~2.4 GB; 7–8B models write better visual questions if you have ~5 GB of VRAM.</td></tr>
-          <tr><td>Claude API</td><td>Anthropic, with your key</td><td>Per token</td><td>Best question quality, especially visual ones. Key stays in browser storage.</td></tr>
-          <tr><td>OpenAI-compatible</td><td>OpenAI, Ollama, LM Studio, vLLM…</td><td>Depends</td><td>Point it at <span class="mono">http://localhost:11434/v1</span> to use a local Ollama.</td></tr>
-          <tr><td>Demo</td><td>Nowhere</td><td>Free</td><td>8 hand-written questions covering every visual type. What you played above.</td></tr>
-        </tbody>
-      </table>
-    </section>
-
     <!-- INSTALL -->
     <section id="install">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 06 — Get it</div>
+          <div class="sec-kicker">// 04 — Get it</div>
           <h2 class="sec-title">Install</h2>
         </div>
         <p class="sec-note">Nothing to build and no Node or npm: download it, point Chrome at the folder, done. Works in Chrome, Edge, Brave and Arc on Windows, macOS and Linux.</p>
@@ -425,43 +426,58 @@
       </div>
     </section>
 
-    <!-- STATUS -->
-    <section id="status">
+    <!-- AI -->
+    <section id="ai">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 07 — Honest status</div>
-          <h2 class="sec-title">Where it stands</h2>
+          <div class="sec-kicker">// 05 — Your choice</div>
+          <h2 class="sec-title">Pick how the AI runs</h2>
         </div>
-        <p class="sec-note">Early release. Here's what's verified, what isn't yet, and what's next.</p>
+        <p class="sec-note">Change it any time in the panel's ⚙ settings.</p>
       </div>
-      <div class="status-grid reveal">
-        <div class="scol ok"><h4>Verified</h4><ul>
-          <li>Extension loads and runs under MV3's content security policy</li>
-          <li>All six visual kinds render through the WebGPU pipeline (checked by pixel read-back)</li>
-          <li>Quiz schemas compile in XGrammar</li>
-          <li>Full quiz flow, check-ins and wrap-up in demo mode</li>
-          <li>API path end-to-end against an OpenAI-compatible server</li>
-          <li>Unit tests: parser, solvers, caption parsing, validation</li>
-          <li>End-to-end on live YouTube with the on-device model (Linux, NVIDIA GPU)</li>
-        </ul></div>
-        <div class="scol wip"><h4>Needs field testing</h4><ul>
-          <li>Transcript capture across many videos and layouts. The transcript-panel fallback depends on YouTube's markup</li>
-          <li>Question quality from 1–3B on-device models across many lectures</li>
-          <li>Windows / macOS and lower-end or integrated GPUs</li>
-        </ul></div>
-        <div class="scol idea"><h4>On the roadmap</h4><ul>
-          <li>Caching generated questions per video</li>
-          <li>Export missed questions to spaced-repetition decks</li>
-          <li>More visual kinds: 3D surfaces, neural-net diagrams, signal plots</li>
-          <li>Non-English lectures</li>
-          <li>Chrome Web Store listing</li>
-        </ul></div>
+      <table class="tbl reveal">
+        <thead><tr><th>Option</th><th>Best for</th><th>Cost</th><th>Good to know</th></tr></thead>
+        <tbody>
+          <tr><td>On your computer <span class="y">(default)</span></td><td>Privacy. Nothing you watch or answer leaves your device.</td><td>Free</td><td>Needs a reasonably recent graphics card. The first use downloads the AI model once (about 2 GB); after that it works offline. Pick a smaller model in settings if your computer struggles.</td></tr>
+          <tr><td>Claude API</td><td>The best questions, especially on older computers</td><td>Pay-as-you-go on your own Anthropic account</td><td>Paste your API key in settings. Short excerpts of the lecture are sent to Anthropic.</td></tr>
+          <tr><td>OpenAI-compatible</td><td>OpenAI, or a model you already run (Ollama, LM Studio)</td><td>Depends on the service</td><td>Enter the server address and key in settings.</td></tr>
+          <tr><td>Demo</td><td>Trying it out</td><td>Free</td><td>Eight ready-made questions, no AI needed.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- DOWNLOADS MAP -->
+    <section id="downloads" hidden data-tracker-section>
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">// 06 — Around the world</div>
+          <h2 class="sec-title">Where it's being downloaded</h2>
+        </div>
+        <p class="sec-note">Every download from this site, by country. Press ▶ to replay them over time. Locations are approximate (to about 100 km), and nothing personal is recorded. Chrome Web Store installs aren't included.</p>
       </div>
-      <div class="hero-actions reveal" style="margin-top:34px">
-        <a class="btn btn-primary" href="#install" data-cta>Install Lecture Buddy ↓</a>
-        <a class="btn btn-ghost" href="mailto:cod.sharvesh2002@gmail.com?subject=Lecture%20Buddy%20feedback">Send feedback →</a>
+      <div id="downloads-map" class="dm reveal"></div>
+    </section>
+
+    <!-- FAQ -->
+    <section id="faq">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">// 07 — Help</div>
+          <h2 class="sec-title">Questions &amp; fixes</h2>
+        </div>
+        <p class="sec-note">Still stuck? <a href="mailto:cod.sharvesh2002@gmail.com?subject=Lecture%20Buddy%20help">Email me</a>.</p>
+      </div>
+      <div class="faq reveal">
+        <details><summary>It says it couldn't get the transcript</summary><p>Turn on subtitles (the <b>CC</b> button on the video) for a second, then click <b>Try again</b> in the panel. If the video has no captions at all, use <b>Paste transcript</b>: on YouTube, open ⋯ → <b>Show transcript</b>, select it all, copy and paste it in.</p></details>
+        <details><summary>The AI model won't load, or is very slow</summary><p>Open ⚙ settings and pick a smaller model (Qwen2.5-1.5B is the lightest). Check that <span class="mono">chrome://gpu</span> shows <b>WebGPU: Hardware accelerated</b>. If your computer has no suitable graphics card, switch to the Claude API or demo mode. The first load also downloads the model, which takes a while on a slow connection.</p></details>
+        <details><summary>I don't see the "Quiz me" button</summary><p>Refresh the YouTube tab after installing; tabs that were already open don't have it yet. You can always use the Lecture Buddy icon in Chrome's toolbar instead (pin it from the 🧩 puzzle-piece menu).</p></details>
+        <details><summary>Is it private?</summary><p>In the default mode everything runs on your computer: no account, no tracking, nothing sent anywhere. If you choose the Claude or OpenAI option, short lecture excerpts go to that service. See the <a href="privacy.html">privacy policy</a>.</p></details>
+        <details><summary>How do I update it?</summary><p>Download the new zip, replace your <span class="mono">lecture-buddy</span> folder with it, then click the ↻ reload arrow on the extension in <span class="mono">chrome://extensions</span>. Once it's on the Chrome Web Store, updates happen automatically.</p></details>
+        <details><summary>Which lectures work best?</summary><p>Technical ones with captions: maths, computer science, machine learning, physics, engineering. It works on any English video with a transcript, but the figures shine on maths and algorithms.</p></details>
+        <details><summary>Does it work in Edge, Brave or Arc?</summary><p>Yes. They're Chrome-based and load it the same way: open their extensions page, turn on developer mode and load the folder.</p></details>
       </div>
     </section>
+
   </div>
 
   <footer id="contact">
@@ -494,6 +510,19 @@
   // After the Chrome Web Store approves the listing, paste its URL here and every "install" button
   // on the page switches to one-click "Add to Chrome".
   const STORE_URL = '';
+  // After deploying the download counter (see tracker/README.md in the code repo), paste its URL here,
+  // e.g. 'https://lecture-buddy-tracker.<you>.workers.dev'. Downloads then go through it and the map appears.
+  const TRACKER_URL = '';
+  const dlHref = (file, v) => (TRACKER_URL ? `${TRACKER_URL.replace(/\/$/, '')}/download?v=${encodeURIComponent(v || '')}` : file);
+  document.querySelectorAll('[data-dl]').forEach((e) => { e.href = dlHref(e.getAttribute('href')); });
+  if (TRACKER_URL) {
+    const sec = document.querySelector('[data-tracker-section]');
+    sec.hidden = false;
+    const nav = document.querySelector('a[href="#downloads"]'); if (nav) nav.hidden = false;
+    import('./downloads-map.js').then((m) => m.mountDownloadsMap(document.getElementById('downloads-map'), { statsUrl: `${TRACKER_URL.replace(/\/$/, '')}/stats` }));
+  } else {
+    const nav = document.querySelector('a[href="#downloads"]'); if (nav) nav.hidden = true;
+  }
   if (STORE_URL) {
     document.querySelectorAll('[data-store-on]').forEach((e) => { e.hidden = false; if (e.tagName === 'A') e.href = STORE_URL; });
     document.querySelectorAll('[data-store-off]').forEach((e) => { e.hidden = true; });
@@ -502,7 +531,7 @@
   fetch('version.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((v) => {
     if (!v) return;
     document.querySelectorAll('[data-version]').forEach((e) => { e.textContent = v.version; });
-    document.querySelectorAll('[data-dl]').forEach((e) => { e.href = v.file; });
+    document.querySelectorAll('[data-dl]').forEach((e) => { e.href = dlHref(v.file, v.version); });
     document.querySelectorAll('[data-size]').forEach((e) => { e.textContent = `v${v.version}, ${(v.size / 2 ** 20).toFixed(1)} MB, released ${v.date}.`; });
   }).catch(() => {});
   document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
