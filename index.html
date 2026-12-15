@@ -3,10 +3,10 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Lecture Buddy — WebGPU lecture quizzes · Sharvesh Subhash</title>
-<meta name="description" content="Lecture Buddy is a Chrome extension that quizzes you on technical YouTube lectures like a friend who watched them too: transcript-grounded questions, interactive WebGPU visuals, and an LLM that runs on your own GPU." />
-<meta property="og:title" content="Lecture Buddy — quiz yourself on any technical lecture" />
-<meta property="og:description" content="Chrome extension: transcript-grounded quizzes, interactive WebGPU visuals, on-device LLM." />
+<title>Lecture Buddy: your study buddy for video lectures</title>
+<meta name="description" content="Lecture Buddy is a free Chrome extension that helps you really learn from YouTube lectures. It talks the lecture through with you like a friend: questions as you go, hints when you're stuck, one-click rewatch, and figures you can play with. Private by default." />
+<meta property="og:title" content="Lecture Buddy: your study buddy for video lectures" />
+<meta property="og:description" content="Free Chrome extension. Watch a lecture on YouTube, then talk it through: questions, hints, one-click rewatch and figures you can play with." />
 <meta property="og:image" content="https://sharveshsubhash.github.io/lecture-buddy-web/assets/icon.png" />
 <meta property="og:url" content="https://sharveshsubhash.github.io/lecture-buddy-web/" />
 <link rel="canonical" href="https://sharveshsubhash.github.io/lecture-buddy-web/" />
@@ -96,7 +96,7 @@
   .viz-stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#050c0b;border:1px solid var(--line);touch-action:none}
   .lb-surface canvas{position:absolute;inset:0;width:100%;height:100%}
   .lb-overlay{cursor:crosshair}
-  .viz-badge{position:absolute;right:8px;bottom:8px;font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:var(--accent);pointer-events:none}
+  .viz-badge{display:none!important;position:absolute;right:8px;bottom:8px;font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:var(--accent);pointer-events:none}
   .viz-controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
   .viz-btn{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:999px;padding:5px 12px;cursor:pointer;transition:.2s}
   .viz-btn:hover{border-color:var(--accent);color:var(--accent)}
@@ -265,15 +265,14 @@
 <div class="wrap">
   <nav id="nav">
     <div class="nav-inner">
-      <a href="https://sharveshsubhash.github.io/portfolio/" class="mark"><span class="dot"></span>SHARVESH&nbsp;SUBHASH</a>
+      <a href="#home" class="mark"><span class="dot"></span>LECTURE&nbsp;BUDDY</a>
       <button class="burger" id="burger" aria-label="menu"><span></span><span></span><span></span></button>
       <div class="nav-links" id="navlinks">
-        <a href="#demo">/how-to-use</a>
-        <a href="#features">/features</a>
-        <a href="#install">/install</a>
-        <a href="#downloads">/downloads</a>
-        <a href="#faq">/faq</a>
-        <a href="https://sharveshsubhash.github.io/portfolio/#projects">/portfolio</a>
+        <a href="#demo">How it works</a>
+        <a href="#features">Features</a>
+        <a href="#install">Install</a>
+        <a href="#downloads">Around the world</a>
+        <a href="#faq">Help</a>
         <a href="#install" class="nav-cta" data-cta>Get it ↓</a>
       </div>
     </div>
@@ -283,13 +282,12 @@
     <!-- HERO -->
     <header class="hero" id="home">
       <div style="width:100%">
-        <div class="crumb"><a href="https://sharveshsubhash.github.io/portfolio/">~/sharvesh</a> / <a href="https://sharveshsubhash.github.io/portfolio/#projects">work</a> / lecture-buddy</div>
         <div class="hero-grid">
           <div>
-            <div class="eyebrow">Free Chrome extension · for technical lectures</div>
+            <div class="eyebrow">Free Chrome extension · for students and professionals</div>
             <h1 class="title">LECTURE<span class="l2">BUDDY</span></h1>
             <p class="lede">A study partner that <em>watched the lecture with you</em>, and wants to talk about it.</p>
-            <p class="hero-sub">Open any technical YouTube lecture and Lecture Buddy talks it through with you like a friend would: questions in order, hints when you're stuck, "wait, why?" follow-ups, and figures you can play with. It's free, and the AI can run privately on your own computer.</p>
+            <p class="hero-sub">Open any YouTube lecture in maths, science, tech or engineering, and Lecture Buddy talks it through with you like a friend would: questions in order, hints when you're stuck, "wait, why?" follow-ups, and figures you can play with. It's free, and the AI can run privately on your own computer.</p>
             <div class="hero-actions">
               <a href="#demo" class="btn btn-primary">Try the live demo →</a>
               <a href="#install" class="btn btn-ghost" data-cta>Install for Chrome ↓</a>
@@ -297,12 +295,12 @@
             <div class="chips">
               <span class="chip"><b>Free</b> download</span>
               <span class="chip">v<b data-version>0.2.0</b></span>
-              <span class="chip">Chrome <b>121+</b></span>
-              <span class="chip">AI runs <b>on your computer</b></span>
+              <span class="chip">Works in <b>Chrome</b></span>
+              <span class="chip"><b>Private</b> by default</span>
             </div>
           </div>
           <div class="hero-viz reveal">
-            <div class="hud tl">TRY&nbsp;IT&nbsp;//&nbsp;<b>LIVE</b></div>
+            <div class="hud tl">TRY&nbsp;IT&nbsp;·&nbsp;<b>LIVE</b></div>
             <div id="hero-viz" data-lb-viz='{"kind":"surface","expr":"(x-1)^2 + 10*(y+0.5)^2","x":[-2,3],"y":[-2,1.5],"lr":0.045,"title":"A figure from a quiz question. Click anywhere to drop a ball."}'></div>
             <div class="hud br">gradient&nbsp;descent&nbsp;·&nbsp;<b>click to drop a ball</b></div>
           </div>
@@ -314,7 +312,7 @@
     <section id="demo">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 01 — How to use it</div>
+          <div class="sec-kicker">01 · How to use it</div>
           <h2 class="sec-title">Try it right here</h2>
         </div>
         <p class="sec-note">This is the real Lecture Buddy panel, running on a short sample lecture about gradient descent. Nothing to install to try it.</p>
@@ -341,7 +339,7 @@
     <section id="features">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 02 — What it does</div>
+          <div class="sec-kicker">02 · What it does</div>
           <h2 class="sec-title">Like studying with a friend</h2>
         </div>
         <p class="sec-note">Watching a lecture feels like learning; being asked about it is what makes it stick.</p>
@@ -361,15 +359,10 @@
     <section id="visuals">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 03 — Figures</div>
+          <div class="sec-kicker">03 · Figures</div>
           <h2 class="sec-title">Figures you can play with</h2>
         </div>
         <p class="sec-note">For maths, algorithms and machine learning, questions come with figures you can click, drag and animate. Some questions you answer by clicking on the figure itself.</p>
-      </div>
-      <div class="gal-tools reveal">
-        <span>drawing with:</span>
-        <div class="switch"><button id="r-gpu" class="on">WebGPU</button><button id="r-2d">Canvas2D fallback</button></div>
-        <span id="gpu-status" style="color:var(--muted-2)"></span>
       </div>
       <div class="gal" id="gal">
         <div class="gcard reveal"><div class="gk">plot</div><h4>Which curve is σ′(x)?</h4><p class="gd">Function plots with hover readout. Hover to read values.</p>
@@ -391,10 +384,10 @@
     <section id="install">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 04 — Get it</div>
+          <div class="sec-kicker">04 · Get it</div>
           <h2 class="sec-title">Install</h2>
         </div>
-        <p class="sec-note">Nothing to build and no Node or npm: download it, point Chrome at the folder, done. Works in Chrome, Edge, Brave and Arc on Windows, macOS and Linux.</p>
+        <p class="sec-note">Nothing to set up: download it, show Chrome where it is, done. Works in Chrome, Edge, Brave and Arc on Windows, macOS and Linux.</p>
       </div>
       <div class="inst-cards">
         <div class="icard reveal" id="store-card">
@@ -420,9 +413,9 @@
         </div>
       </div>
       <div class="req reveal">
-        <div><span class="mono rk">needs</span> Chrome 121+ on a desktop or laptop</div>
-        <div><span class="mono rk">for on-device AI</span> a WebGPU-capable GPU, ~2.5 GB of video memory for the default model (one-time ~2 GB download)</div>
-        <div><span class="mono rk">no GPU?</span> use your own Claude or OpenAI-compatible API key, or demo mode</div>
+        <div><span class="mono rk">needs</span> Chrome (or Edge, Brave, Arc) on a laptop or desktop</div>
+        <div><span class="mono rk">free private AI</span> a fairly recent computer; the first start downloads about 2 GB, once</div>
+        <div><span class="mono rk">older computer?</span> choose Claude or Sarvam in settings, or try the sample questions</div>
       </div>
     </section>
 
@@ -430,7 +423,7 @@
     <section id="ai">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 05 — Your choice</div>
+          <div class="sec-kicker">05 · Your choice</div>
           <h2 class="sec-title">Pick how the AI runs</h2>
         </div>
         <p class="sec-note">Change it any time in the panel's ⚙ settings.</p>
@@ -451,7 +444,7 @@
     <section id="downloads" hidden data-tracker-section>
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 06 — Around the world</div>
+          <div class="sec-kicker">06 · Around the world</div>
           <h2 class="sec-title">Where it's being downloaded</h2>
         </div>
         <p class="sec-note">Every download from this site, by country. Press ▶ to replay them over time. Locations are approximate (to about 100 km), and nothing personal is recorded. Chrome Web Store installs aren't included.</p>
@@ -463,7 +456,7 @@
     <section id="faq">
       <div class="sec-head reveal">
         <div>
-          <div class="sec-kicker">// 07 — Help</div>
+          <div class="sec-kicker">07 · Help</div>
           <h2 class="sec-title">Questions &amp; fixes</h2>
         </div>
         <p class="sec-note">Still stuck? <a href="mailto:cod.sharvesh2002@gmail.com?subject=Lecture%20Buddy%20help">Email me</a>.</p>
@@ -487,19 +480,17 @@
     <div class="container">
       <div class="foot-grid reveal">
         <div>
-          <div class="sec-kicker">// Built by</div>
+          <div class="sec-kicker">Made by</div>
           <div class="foot-big" style="margin-top:14px">Sharvesh Subhash.<br><a href="https://sharveshsubhash.github.io/portfolio/#projects">More work&nbsp;→</a></div>
         </div>
         <div class="contact-list">
           <a href="mailto:cod.sharvesh2002@gmail.com">cod.sharvesh2002@gmail.com</a>
-          <a href="https://github.com/SharveshSubhash" target="_blank" rel="noopener">github.com/SharveshSubhash</a>
           <a href="https://www.linkedin.com/in/sharveshsubhash/" target="_blank" rel="noopener">linkedin.com/in/sharveshsubhash</a>
-          <a href="https://scholar.google.com/citations?hl=en&amp;user=DD9hnEYAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
         </div>
       </div>
       <div class="foot-bottom">
         <p>© 2026 Sharvesh Subhash. All rights reserved. · <a href="privacy.html" style="color:inherit">Privacy</a></p>
-        <p>Figures on this page are drawn by the extension's own WebGPU renderer · <a href="https://sharveshsubhash.github.io/portfolio/" style="color:inherit">Portfolio</a></p>
+        <p>Figures on this page are the same ones you get in Lecture Buddy</p>
       </div>
     </div>
   </footer>
@@ -555,17 +546,10 @@
   new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { frame.src = frame.dataset.src; o.disconnect(); } }, { rootMargin: '400px' }).observe(frame);
 
   // visuals
-  const status = document.getElementById('gpu-status');
-  status.textContent = LB.gpu ? '● WebGPU available in this browser' : '● WebGPU not available here: showing the Canvas2D fallback';
   const hero = document.getElementById('hero-viz');
   let heroTimer = null;
   async function render(force) {
-    document.getElementById('r-gpu').classList.toggle('on', !force);
-    document.getElementById('r-2d').classList.toggle('on', force);
     await LB.mountAll(force);
-    const kind = LB.get(hero)?.surface.backend.kind;
-    if (!force && kind !== 'webgpu') { status.textContent = '● No WebGPU adapter here, so these use the Canvas2D fallback'; document.getElementById('r-gpu').classList.remove('on'); document.getElementById('r-2d').classList.add('on'); }
-    else if (!force) status.textContent = '● Rendering with WebGPU';
     // the hero ball keeps rolling: drop one from a new spot every few seconds until the visitor clicks
     const v = LB.get(hero), starts = [[-1.6, 1.2], [2.6, -1.8], [-1.8, -1.6], [2.4, 1.2]];
     let i = 0, touched = false;
@@ -574,8 +558,6 @@
     const drop = () => { if (!touched && v) { v.scene.drop(...starts[i++ % starts.length]); } };
     drop(); heroTimer = setInterval(drop, 3500);
   }
-  document.getElementById('r-gpu').onclick = () => LB.gpu && render(false);
-  document.getElementById('r-2d').onclick = () => render(true);
   render(!LB.gpu);
 </script>
 </body>

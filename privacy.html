@@ -22,10 +22,10 @@
 <h2>What the extension handles, and where it goes</h2>
 <table>
   <tr><th>Data</th><th>Why</th><th>Where it goes</th></tr>
-  <tr><td>Transcript, title and current time of the YouTube video you open the panel on</td><td>To write questions about the lecture and jump to timestamps</td><td><b>On-device mode (default):</b> stays on your computer. <b>Claude, Sarvam or another AI service:</b> short transcript excerpts are sent to the provider you chose, under that provider's privacy terms. <b>Translation helper for Indian-language lectures (optional):</b> if you turn on Bhashini (Government of India, <code>bhashini.gov.in</code>) or Sarvam Translate, transcript excerpts, the questions and your typed answers are sent to that service to be translated.</td></tr>
+  <tr><td>Transcript, title and current time of the YouTube video you open the panel on</td><td>To write questions about the lecture and jump to timestamps</td><td><b>Lecture Buddy AI on your computer (default):</b> stays on your computer. <b>Claude, Sarvam or another AI service:</b> short transcript excerpts are sent to the provider you chose, under that provider's privacy terms. <b>Translation helper for Indian-language lectures (optional):</b> if you turn on Bhashini (Government of India, <code>bhashini.gov.in</code>) or Sarvam Translate, transcript excerpts, the questions and your typed answers are sent to that service to be translated.</td></tr>
   <tr><td>Your answers and chat messages in the panel</td><td>To grade answers and reply</td><td>Same as above. Kept in memory only while the panel is open; not saved.</td></tr>
   <tr><td>Settings (provider, model, preferences) and any API key you enter</td><td>So you don't have to re-enter them</td><td>Stored locally with <code>chrome.storage.local</code> on your device. Never sent anywhere except the API key to its own provider.</td></tr>
-  <tr><td>AI model files</td><td>To run the model on your GPU</td><td>Downloaded once from Hugging Face (<code>huggingface.co</code>) and cached in your browser. Downloading them sends a normal web request to Hugging Face; no personal data is included.</td></tr>
+  <tr><td>AI model files</td><td>To run Lecture Buddy AI on your computer</td><td>Downloaded once from Hugging Face (<code>huggingface.co</code>) and cached in your browser. Downloading them sends a normal web request to Hugging Face; no personal data is included.</td></tr>
 </table>
 
 <h2>This website's download counter</h2>

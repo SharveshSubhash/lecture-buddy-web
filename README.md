@@ -13,4 +13,4 @@ don't edit them by hand.
 | `privacy.html` | Privacy policy (linked from the Chrome Web Store listing). |
 | `downloads/` | Ready-to-load extension zips; `lecture-buddy-latest.zip` always points at the newest. |
 | `version.json` | Current version, date and size; the page reads it. |
-| `viz.js`, `demo/` | Live WebGPU visuals and the playable demo panel. |
+| `viz.js`, `demo/` | Live figures and the playable demo panel. |
