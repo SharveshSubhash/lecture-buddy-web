@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Privacy policy · Lecture Buddy</title>
+<link rel="icon" href="assets/icon.png">
+<style>
+  body{margin:0;background:#07100f;color:#eaf2ee;font:16px/1.65 'Hanken Grotesk',system-ui,sans-serif}
+  main{max-width:760px;margin:0 auto;padding:64px 24px 80px}
+  a{color:#6fe9c9} h1{font-size:2rem;margin:0 0 4px} h2{font-size:1.15rem;margin:34px 0 8px;color:#6fe9c9}
+  .muted{color:#8fa39c} li{margin:6px 0} code{background:#0d1c19;padding:1px 6px;border-radius:5px;font-size:.9em}
+  table{border-collapse:collapse;width:100%;font-size:.93rem} td,th{border-top:1px solid rgba(170,210,200,.15);padding:9px 8px;text-align:left;vertical-align:top} th{color:#8fa39c;font-weight:500}
+</style>
+</head>
+<body><main>
+<p><a href="./">← Lecture Buddy</a></p>
+<h1>Privacy policy</h1>
+<p class="muted">Lecture Buddy Chrome extension · last updated 15 December 2026</p>
+
+<p><b>Short version:</b> Lecture Buddy has no servers and no analytics. The developer does not collect, receive, store or sell any of your data. By default everything runs inside your browser, on your computer. Your data only leaves your computer if you connect an AI provider of your choosing, and then it goes to that provider, not to us.</p>
+
+<h2>What the extension handles, and where it goes</h2>
+<table>
+  <tr><th>Data</th><th>Why</th><th>Where it goes</th></tr>
+  <tr><td>Transcript, title and current time of the YouTube video you open the panel on</td><td>To write questions about the lecture and jump to timestamps</td><td><b>On-device mode (default):</b> stays on your computer. <b>Claude API / OpenAI-compatible mode:</b> short transcript excerpts are sent to the provider you configured, under that provider's privacy terms.</td></tr>
+  <tr><td>Your answers and chat messages in the panel</td><td>To grade answers and reply</td><td>Same as above. Kept in memory only while the panel is open; not saved.</td></tr>
+  <tr><td>Settings (provider, model, preferences) and any API key you enter</td><td>So you don't have to re-enter them</td><td>Stored locally with <code>chrome.storage.local</code> on your device. Never sent anywhere except the API key to its own provider.</td></tr>
+  <tr><td>AI model files</td><td>To run the model on your GPU</td><td>Downloaded once from Hugging Face (<code>huggingface.co</code>) and cached in your browser. Downloading them sends a normal web request to Hugging Face; no personal data is included.</td></tr>
+</table>
+
+<h2>What it does not do</h2>
+<ul>
+  <li>No accounts, no tracking, no analytics, no ads, no cookies of its own.</li>
+  <li>It does not read your browsing history or any site other than YouTube video pages.</li>
+  <li>It does not sell or transfer user data to third parties, and does not use it for anything other than the quiz features above.</li>
+  <li>It does not use data to determine creditworthiness or for lending purposes.</li>
+</ul>
+
+<h2>Permissions, explained</h2>
+<ul>
+  <li><b>youtube.com</b>: read the video's transcript and control playback (pause, seek) for check-ins and "rewatch" links.</li>
+  <li><b>sidePanel, tabs</b>: show the panel and know which YouTube video is in the active tab.</li>
+  <li><b>storage, unlimitedStorage</b>: save your settings, and let the browser cache the multi-gigabyte model so it isn't downloaded again.</li>
+  <li><b>api.anthropic.com, api.openai.com, localhost</b>: only used if you choose that provider. <b>Optional access to other https sites</b> is requested only if you enter a custom API address.</li>
+</ul>
+
+<h2>Removing your data</h2>
+<p>Uninstalling the extension deletes its settings and stored key. Cached model files can be cleared from Chrome's site data settings for the extension.</p>
+
+<h2>Contact</h2>
+<p>Sharvesh Subhash · <a href="mailto:cod.sharvesh2002@gmail.com">cod.sharvesh2002@gmail.com</a></p>
+</main></body></html>

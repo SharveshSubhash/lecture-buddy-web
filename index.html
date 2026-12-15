@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Lecture Buddy — WebGPU lecture quizzes · Sharvesh Subhash</title>
+<meta name="description" content="Lecture Buddy is a Chrome extension that quizzes you on technical YouTube lectures like a friend who watched them too: transcript-grounded questions, interactive WebGPU visuals, and an LLM that runs on your own GPU." />
+<meta property="og:title" content="Lecture Buddy — quiz yourself on any technical lecture" />
+<meta property="og:description" content="Chrome extension: transcript-grounded quizzes, interactive WebGPU visuals, on-device LLM." />
+<meta property="og:image" content="https://sharveshsubhash.github.io/lecture-buddy-web/assets/icon.png" />
+<meta property="og:url" content="https://sharveshsubhash.github.io/lecture-buddy-web/" />
+<link rel="canonical" href="https://sharveshsubhash.github.io/lecture-buddy-web/" />
+<link rel="icon" href="assets/icon.png" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Hanken+Grotesk:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+  :root{
+    --bg:#07100f;--bg-2:#0a1614;--bg-3:#0d1c19;--ink:#eaf2ee;--muted:#8fa39c;--muted-2:#5f726c;
+    --line:rgba(170,210,200,.10);--line-strong:rgba(170,210,200,.20);--surface:rgba(160,220,205,.035);
+    --accent:#6fe9c9;--accent-dim:#3fa78f;--warm:#ff8a6b;--max:1240px;--ease:cubic-bezier(.22,.61,.36,1);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{font-family:'Hanken Grotesk',sans-serif;background:var(--bg);color:var(--ink);line-height:1.6;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+  ::selection{background:var(--accent);color:#04100d}
+  a{color:var(--accent)}
+  .bg-mesh{position:fixed;inset:0;z-index:0;pointer-events:none;background:
+      radial-gradient(60vw 60vw at 78% 8%, rgba(111,233,201,.10), transparent 60%),
+      radial-gradient(55vw 50vw at 12% 92%, rgba(255,138,107,.07), transparent 60%),
+      radial-gradient(80vw 70vw at 50% 50%, rgba(13,28,25,.55), transparent 70%)}
+  .bg-grain{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.05;mix-blend-mode:overlay;
+    background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+  .scanline{position:fixed;inset:0;z-index:1;pointer-events:none;opacity:.35;background:repeating-linear-gradient(to bottom,transparent 0 3px,rgba(0,0,0,.16) 3px 4px);mix-blend-mode:multiply}
+  .wrap{position:relative;z-index:2}
+  .container{max-width:var(--max);margin:0 auto;padding:0 28px}
+
+  /* nav (same as homepage) */
+  nav{position:fixed;top:0;left:0;right:0;z-index:60;transition:background .4s var(--ease),border-color .4s var(--ease);border-bottom:1px solid transparent}
+  nav.scrolled{background:rgba(7,16,15,.7);backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+  .nav-inner{max-width:var(--max);margin:0 auto;padding:16px 28px;display:flex;align-items:center;justify-content:space-between;gap:20px}
+  .mark{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.04em;color:var(--ink);text-decoration:none;display:flex;align-items:center;gap:9px}
+  .mark .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);box-shadow:0 0 14px var(--accent);animation:pulse 2.6s var(--ease) infinite}
+  @keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.45;transform:scale(.8)}}
+  .nav-links{display:flex;gap:28px;align-items:center}
+  .nav-links a{font-family:'JetBrains Mono',monospace;font-size:12.5px;color:var(--muted);text-decoration:none;position:relative;transition:color .25s}
+  .nav-links a::after{content:"";position:absolute;left:0;bottom:-5px;height:1px;width:0;background:var(--accent);transition:width .3s var(--ease)}
+  .nav-links a:hover{color:var(--ink)} .nav-links a:hover::after{width:100%}
+  .nav-cta{padding:8px 16px;border:1px solid var(--line-strong);border-radius:999px;color:var(--ink)!important}
+  .nav-cta:hover{border-color:var(--accent);background:rgba(111,233,201,.08)}
+  .burger{display:none;background:none;border:1px solid var(--line-strong);border-radius:8px;padding:8px;cursor:pointer}
+  .burger span{display:block;width:18px;height:2px;background:var(--ink);margin:3px 0}
+  @media(max-width:860px){
+    .nav-links{position:fixed;inset:0 0 auto 0;flex-direction:column;background:rgba(7,16,15,.97);backdrop-filter:blur(18px);padding:90px 28px 30px;gap:22px;transform:translateY(-120%);transition:transform .45s var(--ease);height:100vh;justify-content:flex-start}
+    .nav-links.open{transform:none} .nav-links a{font-size:18px} .burger{display:block;z-index:70}
+  }
+
+  /* buttons + type (same tokens as homepage) */
+  .btn{font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:.02em;padding:13px 22px;border-radius:999px;text-decoration:none;display:inline-flex;align-items:center;gap:9px;transition:transform .25s var(--ease),background .25s,border-color .25s,color .25s;border:1px solid transparent;cursor:pointer;background:none}
+  .btn-primary{background:var(--accent);color:#04100d;font-weight:500}
+  .btn-primary:hover{transform:translateY(-3px);box-shadow:0 12px 34px rgba(111,233,201,.28)}
+  .btn-ghost{border-color:var(--line-strong);color:var(--ink)}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-3px)}
+  .eyebrow{font-family:'JetBrains Mono',monospace;font-size:12.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--accent);display:flex;align-items:center;gap:12px}
+  .eyebrow::before{content:"";width:34px;height:1px;background:var(--accent);opacity:.7}
+  section{padding:100px 0;position:relative}
+  .sec-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;margin-bottom:48px;flex-wrap:wrap}
+  .sec-kicker{font-family:'JetBrains Mono',monospace;font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent-dim)}
+  .sec-title{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:clamp(2rem,5vw,3.4rem);line-height:1;letter-spacing:-.02em;margin-top:12px}
+  .sec-note{color:var(--muted);max-width:46ch;font-size:.95rem}
+  .reveal{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+  .reveal.in{opacity:1;transform:none}
+  .mono{font-family:'JetBrains Mono',monospace}
+
+  /* hero */
+  header.hero{min-height:100svh;display:flex;align-items:center;padding-top:100px}
+  .crumb{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted-2);margin-bottom:26px}
+  .crumb a{color:var(--muted);text-decoration:none} .crumb a:hover{color:var(--accent)}
+  .hero-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center;width:100%}
+  @media(max-width:980px){.hero-grid{grid-template-columns:1fr}}
+  h1.title{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(2.9rem,8vw,6rem);line-height:.94;letter-spacing:-.02em;margin:22px 0 14px}
+  h1.title .l2{display:block;color:transparent;-webkit-text-stroke:1.3px var(--muted)}
+  .lede{font-size:clamp(1.05rem,2.2vw,1.35rem);font-weight:500;max-width:30ch}
+  .lede em{font-style:normal;color:var(--accent)}
+  .hero-sub{color:var(--muted);max-width:50ch;margin-top:16px}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:12px;margin-top:30px}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-top:26px}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.04em;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:4px 11px}
+  .chip b{color:var(--accent);font-weight:500}
+  .hero-viz{position:relative;border:1px solid var(--line-strong);border-radius:18px;padding:14px;background:linear-gradient(180deg,var(--bg-3),var(--bg-2));box-shadow:0 40px 120px rgba(0,0,0,.45)}
+  .hud{position:absolute;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted-2);letter-spacing:.06em;z-index:3}
+  .hud b{color:var(--accent-dim)} .hud.tl{top:-22px;left:4px} .hud.br{bottom:-22px;right:4px}
+
+  /* live viz (from the extension's renderer) */
+  .viz-title{font-size:12px;color:var(--muted);margin-bottom:6px}
+  .viz-stage{position:relative;width:100%;aspect-ratio:4/3;border-radius:12px;overflow:hidden;background:#050c0b;border:1px solid var(--line);touch-action:none}
+  .lb-surface canvas{position:absolute;inset:0;width:100%;height:100%}
+  .lb-overlay{cursor:crosshair}
+  .viz-badge{position:absolute;right:8px;bottom:8px;font-family:'JetBrains Mono',monospace;font-size:10px;padding:2px 8px;border-radius:999px;background:rgba(0,0,0,.6);color:var(--accent);pointer-events:none}
+  .viz-controls{display:flex;flex-wrap:wrap;gap:8px 12px;align-items:center;margin-top:10px}
+  .viz-btn{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--ink);background:var(--surface);border:1px solid var(--line-strong);border-radius:999px;padding:5px 12px;cursor:pointer;transition:.2s}
+  .viz-btn:hover{border-color:var(--accent);color:var(--accent)}
+  .viz-slider{display:flex;flex-direction:column;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted);min-width:130px;flex:1}
+  .viz-slider input{accent-color:var(--accent)}
+  .viz-hint{font-size:12px;color:var(--muted-2);margin-top:6px}
+
+  /* why */
+  .why-grid{display:grid;grid-template-columns:1.3fr 1fr;gap:48px;align-items:start}
+  @media(max-width:860px){.why-grid{grid-template-columns:1fr;gap:28px}}
+  .big{font-family:'Bricolage Grotesque',sans-serif;font-weight:500;font-size:clamp(1.25rem,3vw,1.85rem);line-height:1.35;letter-spacing:-.01em}
+  .big em{font-style:normal;color:var(--accent)}
+  .body{color:var(--muted)} .body p+p{margin-top:14px} .body strong{color:var(--ink);font-weight:600}
+  .stat-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:22px}
+  .stat{border:1px solid var(--line);border-radius:14px;padding:16px;background:var(--surface)}
+  .stat .n{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.8rem;color:var(--accent);line-height:1.1}
+  .stat .l{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.05em;color:var(--muted);text-transform:uppercase;margin-top:4px}
+
+  /* demo */
+  .demo-grid{display:grid;grid-template-columns:440px 1fr;gap:48px;align-items:start}
+  @media(max-width:980px){.demo-grid{grid-template-columns:1fr}}
+  .device{border:1px solid var(--line-strong);border-radius:22px;padding:10px;background:linear-gradient(180deg,var(--bg-3),var(--bg-2));box-shadow:0 40px 120px rgba(0,0,0,.5)}
+  .device .bar{display:flex;align-items:center;gap:6px;padding:4px 8px 10px;font-family:'JetBrains Mono',monospace;font-size:10.5px;color:var(--muted-2)}
+  .device .bar i{width:9px;height:9px;border-radius:50%;background:var(--line-strong);display:inline-block}
+  .device iframe{width:100%;height:720px;border:0;border-radius:14px;background:#0f0f14;display:block}
+  @media(max-width:640px){.device iframe{height:640px}}
+  .steps{list-style:none;counter-reset:s;display:grid;gap:18px}
+  .steps li{counter-increment:s;position:relative;padding-left:52px}
+  .steps li::before{content:counter(s,decimal-leading-zero);position:absolute;left:0;top:0;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--accent);border:1px solid var(--line-strong);border-radius:999px;width:36px;height:26px;display:grid;place-items:center}
+  .steps h4{font-family:'Bricolage Grotesque',sans-serif;font-size:1.1rem;font-weight:700}
+  .steps p{color:var(--muted);font-size:.93rem;margin-top:4px}
+  .note{margin-top:26px;border-left:2px solid var(--warm);padding:10px 16px;color:var(--muted);font-size:.9rem;background:rgba(255,138,107,.04);border-radius:0 10px 10px 0}
+
+  /* gallery */
+  .gal-tools{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:26px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted)}
+  .switch{display:inline-flex;border:1px solid var(--line-strong);border-radius:999px;overflow:hidden}
+  .switch button{font:inherit;color:var(--muted);background:none;border:0;padding:6px 14px;cursor:pointer}
+  .switch button.on{background:var(--accent);color:#04100d}
+  .gal{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:1080px){.gal{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:680px){.gal{grid-template-columns:1fr}}
+  .gcard{border:1px solid var(--line);border-radius:16px;padding:16px;background:var(--surface);transition:border-color .35s}
+  .gcard:hover{border-color:var(--line-strong)}
+  .gcard .gk{font-family:'JetBrains Mono',monospace;font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent-dim)}
+  .gcard h4{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.1rem;margin:4px 0 4px}
+  .gcard p.gd{color:var(--muted);font-size:.86rem;margin-bottom:12px}
+
+  /* pipeline */
+  .pipe{display:grid;grid-template-columns:repeat(5,1fr);gap:14px;position:relative}
+  @media(max-width:1080px){.pipe{grid-template-columns:repeat(2,1fr)}}
+  @media(max-width:640px){.pipe{grid-template-columns:1fr}}
+  .stage{border:1px solid var(--line);border-radius:16px;padding:20px;background:var(--surface);position:relative;overflow:hidden}
+  .stage::after{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(var(--accent),transparent)}
+  .stage .sn{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--accent-dim)}
+  .stage h4{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.08rem;margin:8px 0 6px;line-height:1.2}
+  .stage p{color:var(--muted);font-size:.87rem}
+  .stage code{font-family:'JetBrains Mono',monospace;font-size:.78rem;color:var(--ink);background:rgba(0,0,0,.3);padding:1px 5px;border-radius:4px}
+
+  /* decisions */
+  .dec-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+  @media(max-width:860px){.dec-grid{grid-template-columns:1fr}}
+  .dec{border:1px solid var(--line);border-radius:16px;padding:24px;background:var(--surface)}
+  .dec .dk{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--warm)}
+  .dec h4{font-family:'Bricolage Grotesque',sans-serif;font-weight:700;font-size:1.2rem;margin:8px 0}
+  .dec p{color:var(--muted);font-size:.92rem}
+  pre.code{margin-top:14px;font-family:'JetBrains Mono',monospace;font-size:11.5px;line-height:1.55;color:#cfe0db;background:#050c0b;border:1px solid var(--line);border-radius:10px;padding:14px;overflow-x:auto}
+  pre.code .c{color:var(--muted-2)} pre.code .k{color:var(--accent)} pre.code .s{color:var(--warm)}
+
+  /* providers table */
+  .tbl{width:100%;border-collapse:collapse;font-size:.93rem}
+  .tbl th{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-2);text-align:left;font-weight:400;padding:0 14px 12px}
+  .tbl td{padding:16px 14px;border-top:1px solid var(--line);vertical-align:top;color:var(--muted)}
+  .tbl td:first-child{color:var(--ink);font-weight:600;white-space:nowrap}
+  .tbl tr:hover td{background:linear-gradient(90deg,rgba(111,233,201,.04),transparent 80%)}
+  .tbl .y{color:var(--accent)}
+  @media(max-width:760px){.tbl thead{display:none}.tbl tr{display:block;border-top:1px solid var(--line);padding:12px 0}.tbl td{display:block;border:0;padding:3px 0}}
+
+  /* install */
+  .inst-grid{display:grid;grid-template-columns:1fr 1fr;gap:48px}
+  @media(max-width:860px){.inst-grid{grid-template-columns:1fr;gap:34px}}
+  .term{font-family:'JetBrains Mono',monospace;font-size:12.5px;background:#050c0b;border:1px solid var(--line);border-radius:12px;padding:16px 18px;color:#cfe0db;line-height:1.8;overflow-x:auto}
+  .term .p{color:var(--accent-dim);user-select:none} .term .c{color:var(--muted-2)}
+
+
+  .inst-cards{display:grid;grid-template-columns:1fr 1.35fr;gap:20px}
+  @media(max-width:900px){.inst-cards{grid-template-columns:1fr}}
+  .icard{border:1px solid var(--line);border-radius:18px;padding:26px;background:var(--surface);display:flex;flex-direction:column;gap:12px;align-items:flex-start}
+  .icard.featured{border-color:var(--line-strong);background:linear-gradient(180deg,rgba(111,233,201,.05),var(--surface))}
+  .icard .ik{font-family:'JetBrains Mono',monospace;font-size:10.5px;letter-spacing:.08em;text-transform:uppercase;color:var(--accent-dim)}
+  .icard h3{font-family:'Bricolage Grotesque',sans-serif;font-size:1.5rem;font-weight:700;line-height:1.1}
+  .icard p{color:var(--muted);font-size:.93rem}
+  .icard .fine{font-size:.8rem;color:var(--muted-2)}
+  .isteps{color:var(--muted);font-size:.93rem;padding-left:20px;display:grid;gap:7px;margin:2px 0 6px}
+  .isteps b{color:var(--ink)}
+  .copy{font:inherit;font-size:.85em;color:var(--accent);background:rgba(0,0,0,.3);border:1px dashed var(--line-strong);border-radius:6px;padding:1px 7px;cursor:pointer}
+  .copy.done{border-style:solid}
+  .btn.disabled{opacity:.45;cursor:default;pointer-events:none}
+  [hidden]{display:none!important}
+  .req{margin-top:22px;display:grid;gap:6px;color:var(--muted);font-size:.9rem}
+  .req .rk{display:inline-block;min-width:150px;color:var(--accent-dim);font-size:11px;text-transform:uppercase;letter-spacing:.06em}
+
+  /* grid cells may shrink below their content (code blocks scroll instead of widening the page) */
+  .dec-grid>*,.pipe>*,.inst-cards>*,.status-grid>*,.why-grid>*,.demo-grid>*,.hero-grid>*,.gal>*,.inst-grid>*{min-width:0}
+
+  /* status */
+  .status-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+  @media(max-width:980px){.status-grid{grid-template-columns:1fr}}
+  .scol{border:1px solid var(--line);border-radius:16px;padding:22px;background:var(--surface)}
+  .scol h4{font-family:'JetBrains Mono',monospace;font-size:11px;letter-spacing:.1em;text-transform:uppercase;margin-bottom:14px}
+  .scol.ok h4{color:var(--accent)} .scol.wip h4{color:var(--warm)} .scol.idea h4{color:var(--muted)}
+  .scol ul{list-style:none;display:grid;gap:10px}
+  .scol li{color:var(--muted);font-size:.9rem;padding-left:18px;position:relative}
+  .scol li::before{content:"";position:absolute;left:0;top:.62em;width:7px;height:7px;border-radius:50%;border:1.5px solid currentColor}
+  .scol.ok li::before{background:var(--accent);border-color:var(--accent)} .scol.wip li::before{border-color:var(--warm)}
+
+  /* stack tags */
+  .tags{display:flex;flex-wrap:wrap;gap:9px}
+  .tag{font-family:'JetBrains Mono',monospace;font-size:12px;padding:7px 14px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink);transition:.2s}
+  .tag:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-2px)}
+
+  /* footer */
+  footer{padding:90px 0 50px;border-top:1px solid var(--line)}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr;gap:40px;align-items:end}
+  @media(max-width:760px){.foot-grid{grid-template-columns:1fr;gap:30px}}
+  .foot-big{font-family:'Bricolage Grotesque',sans-serif;font-weight:800;font-size:clamp(2rem,6vw,3.8rem);line-height:1;letter-spacing:-.02em}
+  .foot-big a{color:var(--accent);text-decoration:none} .foot-big a:hover{color:var(--ink)}
+  .contact-list{display:flex;flex-direction:column;gap:12px}
+  .contact-list a{font-family:'JetBrains Mono',monospace;font-size:13px;color:var(--muted);text-decoration:none;transition:.25s}
+  .contact-list a:hover{color:var(--accent)}
+  .foot-bottom{display:flex;justify-content:space-between;margin-top:60px;padding-top:24px;border-top:1px solid var(--line);flex-wrap:wrap;gap:12px}
+  .foot-bottom p{font-family:'JetBrains Mono',monospace;font-size:11px;color:var(--muted-2)}
+</style>
+</head>
+<body>
+<div class="bg-mesh"></div><div class="bg-grain"></div><div class="scanline"></div>
+
+<div class="wrap">
+  <nav id="nav">
+    <div class="nav-inner">
+      <a href="https://sharveshsubhash.github.io/portfolio/" class="mark"><span class="dot"></span>SHARVESH&nbsp;SUBHASH</a>
+      <button class="burger" id="burger" aria-label="menu"><span></span><span></span><span></span></button>
+      <div class="nav-links" id="navlinks">
+        <a href="#demo">/demo</a>
+        <a href="#visuals">/visuals</a>
+        <a href="#how">/how-it-works</a>
+        <a href="#install">/install</a>
+        <a href="#status">/status</a>
+        <a href="https://sharveshsubhash.github.io/portfolio/#projects">/portfolio</a>
+        <a href="#install" class="nav-cta" data-cta>Get it ↓</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="container">
+    <!-- HERO -->
+    <header class="hero" id="home">
+      <div style="width:100%">
+        <div class="crumb"><a href="https://sharveshsubhash.github.io/portfolio/">~/sharvesh</a> / <a href="https://sharveshsubhash.github.io/portfolio/#projects">work</a> / lecture-buddy</div>
+        <div class="hero-grid">
+          <div>
+            <div class="eyebrow">Chrome extension · WebGPU · On-device AI</div>
+            <h1 class="title">LECTURE<span class="l2">BUDDY</span></h1>
+            <p class="lede">A study partner that <em>watched the lecture with you</em>, and wants to talk about it.</p>
+            <p class="hero-sub">It reads the transcript of any technical YouTube lecture and walks back through it like a friend would: questions in order, hints, "wait, why?" follow-ups, and figures you can poke at. The visuals render with WebGPU, and the language model can run entirely on your own GPU.</p>
+            <div class="hero-actions">
+              <a href="#demo" class="btn btn-primary">Try the live demo →</a>
+              <a href="#install" class="btn btn-ghost" data-cta>Install for Chrome ↓</a>
+            </div>
+            <div class="chips">
+              <span class="chip"><b>Free</b> download</span>
+              <span class="chip">v<b data-version>0.2.0</b></span>
+              <span class="chip">Chrome <b>121+</b></span>
+              <span class="chip">LLM <b>on-device</b> or API</span>
+            </div>
+          </div>
+          <div class="hero-viz reveal">
+            <div class="hud tl">LOSS&nbsp;SURFACE&nbsp;//&nbsp;<b>LIVE</b></div>
+            <div id="hero-viz" data-lb-viz='{"kind":"surface","expr":"(x-1)^2 + 10*(y+0.5)^2","x":[-2,3],"y":[-2,1.5],"lr":0.045,"title":"Drawn live by the extension’s own renderer. Click anywhere."}'></div>
+            <div class="hud br">gradient&nbsp;descent&nbsp;·&nbsp;<b>click to drop a ball</b></div>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- WHY -->
+    <section id="why">
+      <div class="why-grid reveal">
+        <div>
+          <div class="sec-kicker">// 01 — Why</div>
+          <p class="big" style="margin-top:18px">Watching a lecture feels like learning. <em>Being asked about it</em> is what makes it stick.</p>
+        </div>
+        <div class="body">
+          <p>Retrieval practice, recalling material instead of re-reading it, is one of the most robust findings in learning research. YouTube has excellent lectures, but no one asks you anything after them.</p>
+          <p>Lecture Buddy fills that gap with the conversation you'd have with a classmate on the walk out: <strong>"okay, around 12:40 when she derived the update rule — why does that blow up for a big step size?"</strong> If you get it wrong, it offers a hint, then a second try, then sends the video back to that moment.</p>
+          <div class="stat-grid">
+            <div class="stat"><div class="n">6</div><div class="l">Question formats</div></div>
+            <div class="stat"><div class="n">6</div><div class="l">Interactive visual kinds</div></div>
+            <div class="stat"><div class="n">0</div><div class="l">Servers needed (on-device mode)</div></div>
+            <div class="stat"><div class="n">4</div><div class="l">Model backends</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- DEMO -->
+    <section id="demo">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">// 02 — Live demo</div>
+          <h2 class="sec-title">Take the quiz</h2>
+        </div>
+        <p class="sec-note">This is the real side panel, running in demo mode on a short sample lecture about gradient descent. No install, no model download.</p>
+      </div>
+      <div class="demo-grid">
+        <div class="device reveal">
+          <div class="bar"><i></i><i></i><i></i><span style="margin-left:8px">side panel · youtube.com/watch</span></div>
+          <iframe id="demo-frame" title="Lecture Buddy demo" loading="lazy" data-src="demo/panel.html?mock=1&amp;demo=1"></iframe>
+        </div>
+        <div class="reveal">
+          <ol class="steps">
+            <li><h4>Pick a scope</h4><p>"What I've watched", "the whole video" or "the last 5 minutes". In the demo, hit <span class="mono" style="color:var(--accent)">The whole video</span>.</p></li>
+            <li><h4>Answer by clicking the figure</h4><p>Some questions are answered on the visual itself: click the minimum of a loss surface, the 4th node BFS visits, the bar that's already in its final place.</p></li>
+            <li><h4>Get it wrong on purpose</h4><p>Multiple choice gives you a hint and a second try. After that you get the explanation and a <span class="mono" style="color:var(--accent)">⏪ Rewatch</span> button that seeks the video to the exact timestamp.</p></li>
+            <li><h4>Keep playing after answering</h4><p>The figure stays live: run gradient descent with a learning rate that's too big, animate BFS, step through bubble sort, watch k-means converge.</p></li>
+            <li><h4>Wrap up</h4><p>A score, the moments worth rewatching, and a "redo my mistakes" round with reshuffled options.</p></li>
+          </ol>
+          <div class="note">The demo uses 8 hand-written questions. With a model connected (on-device or API), questions are generated from the lecture you're watching, and the free-text chat, recaps and short-answer grading switch on.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- VISUALS -->
+    <section id="visuals">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">// 03 — Visual engine</div>
+          <h2 class="sec-title">Figures you can touch</h2>
+        </div>
+        <p class="sec-note">The model writes a small JSON spec; the extension validates it and renders it here. Every mark is an instanced quad with signed-distance antialiasing; scalar fields are a fragment-shader heatmap with analytic contours.</p>
+      </div>
+      <div class="gal-tools reveal">
+        <span>renderer:</span>
+        <div class="switch"><button id="r-gpu" class="on">WebGPU</button><button id="r-2d">Canvas2D fallback</button></div>
+        <span id="gpu-status" style="color:var(--muted-2)"></span>
+      </div>
+      <div class="gal" id="gal">
+        <div class="gcard reveal"><div class="gk">plot</div><h4>Which curve is σ′(x)?</h4><p class="gd">Function plots with hover readout. Expressions go through a safe parser, never <span class="mono">eval</span>.</p>
+          <div data-lb-viz='{"kind":"plot","curves":[{"expr":"sigmoid(x)","label":"A"},{"expr":"tanh(x)","label":"B"},{"expr":"sigmoid(x)*(1-sigmoid(x))","label":"C"}],"x":[-6,6]}'></div></div>
+        <div class="gcard reveal"><div class="gk">surface</div><h4>Rosenbrock + momentum</h4><p class="gd">Drop balls, tune learning rate and momentum, watch it crawl along the banana valley or diverge.</p>
+          <div data-lb-viz='{"kind":"surface","expr":"(1-x)^2 + 100*(y-x^2)^2","x":[-2,2],"y":[-1,3],"lr":0.001,"momentum":0.9,"start":[-1.5,2.5]}'></div></div>
+        <div class="gcard reveal"><div class="gk">graph</div><h4>BFS vs DFS</h4><p class="gd">Tree or force layout, weighted and directed edges, draggable nodes, animated traversals.</p>
+          <div data-lb-viz='{"kind":"graph","nodes":["A","B","C","D","E","F","G"],"edges":[["A","B"],["A","C"],["B","D"],["B","E"],["C","F"],["E","G"]],"layout":"tree","root":"A"}'></div></div>
+        <div class="gcard reveal"><div class="gk">transform</div><h4>What does this matrix do?</h4><p class="gd">The grid deforms under a 2×2 matrix; î, ĵ, the unit square (det = area) and eigenvectors.</p>
+          <div data-lb-viz='{"kind":"transform","matrix":[[2,1],[1,2]],"vectors":[[1,-1,"v"]]}'></div></div>
+        <div class="gcard reveal"><div class="gk">bars</div><h4>Bubble sort, pass by pass</h4><p class="gd">Arrays with algorithm states you can step through or play.</p>
+          <div data-lb-viz='{"kind":"bars","values":[5,1,4,2,8,3],"steps":[[1,5,4,2,8,3],[1,4,5,2,8,3],[1,4,2,5,8,3],[1,4,2,5,3,8]]}'></div></div>
+        <div class="gcard reveal"><div class="gk">scatter</div><h4>k-means from random init</h4><p class="gd">Clustered data with an optional decision boundary; run Lloyd's algorithm a few times and compare.</p>
+          <div data-lb-viz='{"kind":"scatter","clusters":[{"center":[0,0],"spread":0.5,"n":30,"label":"A"},{"center":[3,0.5],"spread":0.6,"n":30,"label":"B"},{"center":[1.5,2.8],"spread":0.5,"n":30,"label":"C"}],"line":[1,1,-2.5]}'></div></div>
+      </div>
+    </section>
+
+    <!-- HOW -->
+    <section id="how">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">// 04 — Architecture</div>
+          <h2 class="sec-title">How it works</h2>
+        </div>
+        <p class="sec-note">A Manifest V3 extension: content scripts on YouTube, a side panel that hosts the conversation, and the LLM in a Web Worker.</p>
+      </div>
+      <div class="pipe reveal">
+        <div class="stage"><div class="sn">01 · capture</div><h4>Transcript</h4><p>Captions the player already loaded (a page-world hook catches <code>/api/timedtext</code>), then the caption track, then YouTube's own transcript panel, then paste.</p></div>
+        <div class="stage"><div class="sn">02 · chunk</div><h4>Timestamped chunks</h4><p>~4 min / 450 words each, so a 3B model stays inside a 4k context and every question points at a real moment.</p></div>
+        <div class="stage"><div class="sn">03 · generate</div><h4>Constrained decoding</h4><p>Questions come back as JSON matching a schema enforced token-by-token by XGrammar. A small model can't emit malformed output.</p></div>
+        <div class="stage"><div class="sn">04 · verify</div><h4>Validate &amp; solve</h4><p>Bad options, unparseable maths and figure-less "which curve…" questions are dropped. Click targets are solved numerically.</p></div>
+        <div class="stage"><div class="sn">05 · talk</div><h4>Conversation</h4><p>Hints, retries, grading by meaning, "why?" answered from retrieved excerpts, and adaptive difficulty.</p></div>
+      </div>
+    </section>
+
+    <!-- DECISIONS -->
+    <section id="decisions">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">// 05 — Engineering notes</div>
+          <h2 class="sec-title">Design decisions</h2>
+        </div>
+        <p class="sec-note">Places where the obvious approach would have been wrong.</p>
+      </div>
+      <div class="dec-grid">
+        <div class="dec reveal"><div class="dk">correctness</div><h4>The answer key is computed, not generated</h4>
+          <p>For click-on-the-figure questions the model only names a target, such as <span class="mono">"argmin"</span>, <span class="mono">"root"</span> or <span class="mono">{"bfs":"A","index":4}</span>. The extension solves it: grid search plus golden-section refinement, root bracketing with bisection (so the poles of <span class="mono">tan x</span> aren't counted as roots), and real BFS/DFS. A hallucinated answer key can't mark you wrong.</p></div>
+        <div class="dec reveal"><div class="dk">security</div><h4>LLM output is never executed</h4>
+          <p>MV3 forbids <span class="mono">eval</span> anyway, but it's also the right call: expressions are tokenized, parsed to an AST and compiled to closures over a whitelist of maths functions. <span class="mono">"import os"</span> or <span class="mono">"constructor"</span> simply fail to parse, and the question is dropped.</p></div>
+        <div class="dec reveal"><div class="dk">rendering</div><h4>One SDF primitive draws everything</h4>
+          <p>Lines, points, arrows and rings are all capsules: one instanced quad, one distance function, crisp at any DPR. Contour lines come from the derivative in the fragment shader rather than marching squares.</p>
+<pre class="code"><span class="c">// fragment: viridis + analytic contour lines</span>
+<span class="k">let</span> k = t * h.contours;
+<span class="k">let</span> line = <span class="s">abs</span>(<span class="s">fract</span>(k - 0.5) - 0.5) / <span class="s">max</span>(<span class="s">fwidth</span>(k), 1e-5);
+col = <span class="s">mix</span>(col, <span class="s">vec3f</span>(1.0), (1.0 - <span class="s">min</span>(line, 1.0)) * 0.35);</pre></div>
+        <div class="dec reveal"><div class="dk">ux</div><h4>Don't spoil the question</h4>
+          <p>Free-text chat is always available, even mid-question. While a question is open, the system prompt carries the answer with an explicit instruction to help you think without revealing it, so "I don't get the question" gets a rephrase, not the answer.</p></div>
+      </div>
+    </section>
+
+    <!-- PROVIDERS -->
+    <section id="providers">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">// 06 — Bring your own brain</div>
+          <h2 class="sec-title">Model backends</h2>
+        </div>
+        <p class="sec-note">Switchable in settings. Transcripts only leave the browser if you pick an API.</p>
+      </div>
+      <table class="tbl reveal">
+        <thead><tr><th>Backend</th><th>Runs where</th><th>Cost</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>On-device <span class="y">(default)</span></td><td>Your GPU, via MLC WebLLM in a Web Worker</td><td>Free after a one-time download</td><td>Qwen2.5-3B is ~2.4 GB; 7–8B models write better visual questions if you have ~5 GB of VRAM.</td></tr>
+          <tr><td>Claude API</td><td>Anthropic, with your key</td><td>Per token</td><td>Best question quality, especially visual ones. Key stays in browser storage.</td></tr>
+          <tr><td>OpenAI-compatible</td><td>OpenAI, Ollama, LM Studio, vLLM…</td><td>Depends</td><td>Point it at <span class="mono">http://localhost:11434/v1</span> to use a local Ollama.</td></tr>
+          <tr><td>Demo</td><td>Nowhere</td><td>Free</td><td>8 hand-written questions covering every visual type. What you played above.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- INSTALL -->
+    <section id="install">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">// 07 — Get it</div>
+          <h2 class="sec-title">Install</h2>
+        </div>
+        <p class="sec-note">Nothing to build and no Node or npm: download it, point Chrome at the folder, done. Works in Chrome, Edge, Brave and Arc on Windows, macOS and Linux.</p>
+      </div>
+      <div class="inst-cards">
+        <div class="icard reveal" id="store-card">
+          <div class="ik">Option A · one click</div>
+          <h3>Chrome Web Store</h3>
+          <p data-store-on hidden>Install with one click and get updates automatically.</p>
+          <p data-store-off>Coming soon to the Chrome Web Store. Once it's listed, this becomes a one-click <b>Add to Chrome</b> button with automatic updates. Until then, use option B.</p>
+          <a class="btn btn-primary" data-store-on hidden href="#" target="_blank" rel="noopener">Add to Chrome ↗</a>
+          <span class="btn btn-ghost disabled" data-store-off aria-disabled="true">Coming soon</span>
+        </div>
+        <div class="icard reveal featured">
+          <div class="ik">Option B · direct download · ~1 minute</div>
+          <h3>Download for Chrome</h3>
+          <ol class="isteps">
+            <li><b>Download</b> and unzip. Keep the <span class="mono">lecture-buddy</span> folder somewhere permanent; Chrome runs it from there.</li>
+            <li>Open <button class="copy mono" data-copy="chrome://extensions">chrome://extensions</button> in a new tab (click to copy, then paste it into the address bar).</li>
+            <li>Turn on <b>Developer mode</b> (toggle, top right).</li>
+            <li>Click <b>Load unpacked</b> and pick the <span class="mono">lecture-buddy</span> folder.</li>
+            <li>Open any YouTube lecture and click <b>🧠 Quiz me</b> under the video.</li>
+          </ol>
+          <a class="btn btn-primary" href="downloads/lecture-buddy.zip" download data-dl><span>Download v<span data-version>0.2.0</span> (.zip)</span> ↓</a>
+          <p class="fine">Why the extra steps? For security, Chrome only installs extensions in one click from its own store. A downloaded extension has to be loaded by hand once. <span data-size></span></p>
+        </div>
+      </div>
+      <div class="req reveal">
+        <div><span class="mono rk">needs</span> Chrome 121+ on a desktop or laptop</div>
+        <div><span class="mono rk">for on-device AI</span> a WebGPU-capable GPU, ~2.5 GB of video memory for the default model (one-time ~2 GB download)</div>
+        <div><span class="mono rk">no GPU?</span> use your own Claude or OpenAI-compatible API key, or demo mode</div>
+      </div>
+    </section>
+
+    <!-- STATUS -->
+    <section id="status">
+      <div class="sec-head reveal">
+        <div>
+          <div class="sec-kicker">// 08 — Honest status</div>
+          <h2 class="sec-title">Where it stands</h2>
+        </div>
+        <p class="sec-note">Early release. Here's what's verified, what isn't yet, and what's next.</p>
+      </div>
+      <div class="status-grid reveal">
+        <div class="scol ok"><h4>Verified</h4><ul>
+          <li>Extension loads and runs under MV3's content security policy</li>
+          <li>All six visual kinds render through the WebGPU pipeline (checked by pixel read-back)</li>
+          <li>Quiz schemas compile in XGrammar</li>
+          <li>Full quiz flow, check-ins and wrap-up in demo mode</li>
+          <li>API path end-to-end against an OpenAI-compatible server</li>
+          <li>Unit tests: parser, solvers, caption parsing, validation</li>
+          <li>End-to-end on live YouTube with the on-device model (Linux, NVIDIA GPU)</li>
+        </ul></div>
+        <div class="scol wip"><h4>Needs field testing</h4><ul>
+          <li>Transcript capture across many videos and layouts. The transcript-panel fallback depends on YouTube's markup</li>
+          <li>Question quality from 1–3B on-device models across many lectures</li>
+          <li>Windows / macOS and lower-end or integrated GPUs</li>
+        </ul></div>
+        <div class="scol idea"><h4>On the roadmap</h4><ul>
+          <li>Caching generated questions per video</li>
+          <li>Export missed questions to spaced-repetition decks</li>
+          <li>More visual kinds: 3D surfaces, neural-net diagrams, signal plots</li>
+          <li>Non-English lectures</li>
+          <li>Chrome Web Store listing</li>
+        </ul></div>
+      </div>
+      <div class="hero-actions reveal" style="margin-top:34px">
+        <a class="btn btn-primary" href="#install" data-cta>Install Lecture Buddy ↓</a>
+        <a class="btn btn-ghost" href="mailto:cod.sharvesh2002@gmail.com?subject=Lecture%20Buddy%20feedback">Send feedback →</a>
+      </div>
+    </section>
+  </div>
+
+  <footer id="contact">
+    <div class="container">
+      <div class="foot-grid reveal">
+        <div>
+          <div class="sec-kicker">// Built by</div>
+          <div class="foot-big" style="margin-top:14px">Sharvesh Subhash.<br><a href="https://sharveshsubhash.github.io/portfolio/#projects">More work&nbsp;→</a></div>
+        </div>
+        <div class="contact-list">
+          <a href="mailto:cod.sharvesh2002@gmail.com">cod.sharvesh2002@gmail.com</a>
+          <a href="https://github.com/SharveshSubhash" target="_blank" rel="noopener">github.com/SharveshSubhash</a>
+          <a href="https://www.linkedin.com/in/sharveshsubhash/" target="_blank" rel="noopener">linkedin.com/in/sharveshsubhash</a>
+          <a href="https://scholar.google.com/citations?hl=en&amp;user=DD9hnEYAAAAJ" target="_blank" rel="noopener">Google Scholar</a>
+        </div>
+      </div>
+      <div class="foot-bottom">
+        <p>© 2026 Sharvesh Subhash. All rights reserved. · <a href="privacy.html" style="color:inherit">Privacy</a></p>
+        <p>Figures on this page are drawn by the extension's own WebGPU renderer · <a href="https://sharveshsubhash.github.io/portfolio/" style="color:inherit">Portfolio</a></p>
+      </div>
+    </div>
+  </footer>
+</div>
+
+<script type="module">
+  import './viz.js';
+  const LB = window.LectureBuddyViz;
+
+  // ---- release info ----
+  // After the Chrome Web Store approves the listing, paste its URL here and every "install" button
+  // on the page switches to one-click "Add to Chrome".
+  const STORE_URL = '';
+  if (STORE_URL) {
+    document.querySelectorAll('[data-store-on]').forEach((e) => { e.hidden = false; if (e.tagName === 'A') e.href = STORE_URL; });
+    document.querySelectorAll('[data-store-off]').forEach((e) => { e.hidden = true; });
+    document.querySelectorAll('[data-cta]').forEach((e) => { e.href = STORE_URL; e.target = '_blank'; e.textContent = 'Add to Chrome ↗'; });
+  }
+  fetch('version.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((v) => {
+    if (!v) return;
+    document.querySelectorAll('[data-version]').forEach((e) => { e.textContent = v.version; });
+    document.querySelectorAll('[data-dl]').forEach((e) => { e.href = v.file; });
+    document.querySelectorAll('[data-size]').forEach((e) => { e.textContent = `v${v.version}, ${(v.size / 2 ** 20).toFixed(1)} MB, released ${v.date}.`; });
+  }).catch(() => {});
+  document.querySelectorAll('[data-copy]').forEach((b) => b.addEventListener('click', async () => {
+    try { await navigator.clipboard.writeText(b.dataset.copy); b.classList.add('done'); b.textContent = 'copied ✓'; setTimeout(() => { b.textContent = b.dataset.copy; b.classList.remove('done'); }, 1600); } catch {}
+  }));
+
+  // nav, reveal, burger: same behaviour as the homepage
+  const nav = document.getElementById('nav');
+  addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 40));
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .12 });
+  document.querySelectorAll('.reveal').forEach((el) => io.observe(el));
+  const burger = document.getElementById('burger'), links = document.getElementById('navlinks');
+  burger.onclick = () => links.classList.toggle('open');
+  links.querySelectorAll('a').forEach((a) => a.addEventListener('click', () => links.classList.remove('open')));
+
+  // live demo iframe loads when it scrolls near
+  const frame = document.getElementById('demo-frame');
+  new IntersectionObserver((es, o) => { if (es[0].isIntersecting) { frame.src = frame.dataset.src; o.disconnect(); } }, { rootMargin: '400px' }).observe(frame);
+
+  // visuals
+  const status = document.getElementById('gpu-status');
+  status.textContent = LB.gpu ? '● WebGPU available in this browser' : '● WebGPU not available here: showing the Canvas2D fallback';
+  const hero = document.getElementById('hero-viz');
+  let heroTimer = null;
+  async function render(force) {
+    document.getElementById('r-gpu').classList.toggle('on', !force);
+    document.getElementById('r-2d').classList.toggle('on', force);
+    await LB.mountAll(force);
+    const kind = LB.get(hero)?.surface.backend.kind;
+    if (!force && kind !== 'webgpu') { status.textContent = '● No WebGPU adapter here, so these use the Canvas2D fallback'; document.getElementById('r-gpu').classList.remove('on'); document.getElementById('r-2d').classList.add('on'); }
+    else if (!force) status.textContent = '● Rendering with WebGPU';
+    // the hero ball keeps rolling: drop one from a new spot every few seconds until the visitor clicks
+    const v = LB.get(hero), starts = [[-1.6, 1.2], [2.6, -1.8], [-1.8, -1.6], [2.4, 1.2]];
+    let i = 0, touched = false;
+    hero.addEventListener('pointerdown', () => { touched = true; }, { once: true });
+    clearInterval(heroTimer);
+    const drop = () => { if (!touched && v) { v.scene.drop(...starts[i++ % starts.length]); } };
+    drop(); heroTimer = setInterval(drop, 3500);
+  }
+  document.getElementById('r-gpu').onclick = () => LB.gpu && render(false);
+  document.getElementById('r-2d').onclick = () => render(true);
+  render(!LB.gpu);
+</script>
+</body>
+</html>

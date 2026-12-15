@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Lecture Buddy</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand"><span class="logo">🧠</span><div class="video"><div id="vtitle">Lecture Buddy</div><div id="vmeta" class="muted">Open a YouTube lecture</div></div></div>
+    <button id="gear" class="icon" title="Settings" aria-label="Settings">⚙</button>
+  </header>
+  <div id="engine" class="engine"><span id="engineLabel">—</span><div class="bar"><div id="engineBar"></div></div></div>
+
+  <main id="log" aria-live="polite"></main>
+
+  <footer class="bottom">
+    <div id="chips" class="chips"></div>
+    <form id="composer">
+      <textarea id="input" rows="1" placeholder="Ask anything about the lecture…"></textarea>
+      <button id="send" type="submit" aria-label="Send">➤</button>
+    </form>
+  </footer>
+
+  <dialog id="settings">
+    <form method="dialog" class="settings">
+      <h2>Settings</h2>
+      <label>Brain
+        <select name="provider">
+          <option value="webllm">On-device (WebGPU, private, free)</option>
+          <option value="anthropic">Claude API (your key)</option>
+          <option value="openai">OpenAI-compatible API</option>
+          <option value="demo">Demo questions (no model)</option>
+        </select>
+      </label>
+      <div data-for="webllm">
+        <label>Model <select name="webllmModel"></select></label>
+        <p class="muted small">Downloaded once into the browser cache, then runs on your GPU. 3B models need ~2.5 GB of GPU memory; 7–8B give better questions on ~5 GB.</p>
+      </div>
+      <div data-for="anthropic">
+        <label>API key <input name="anthropicKey" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+        <label>Model <input name="anthropicModel" placeholder="claude-sonnet-5-5"></label>
+        <p class="muted small">Stored only in this browser. Transcript excerpts are sent to the API.</p>
+      </div>
+      <div data-for="openai">
+        <label>Base URL <input name="openaiBase" placeholder="https://api.openai.com/v1 or http://localhost:11434/v1"></label>
+        <label>API key <input name="openaiKey" type="password" autocomplete="off"></label>
+        <label>Model <input name="openaiModel" placeholder="gpt-4o-mini / llama3.1"></label>
+      </div>
+      <hr>
+      <label>Questions per session <input name="questions" type="number" min="3" max="30"></label>
+      <label class="row"><input name="visuals" type="checkbox"> Interactive visuals in questions</label>
+      <label>While-watching check-in every <input name="checkpointMin" type="number" min="2" max="30" class="narrow"> min</label>
+      <label class="row"><input name="forceCanvas" type="checkbox"> Draw visuals without WebGPU (compatibility)</label>
+      <div class="actions"><button value="cancel" class="ghost">Cancel</button><button value="save" class="primary">Save</button></div>
+      <p class="muted small legal">Lecture Buddy <span id="ver"></span> · © 2026 Sharvesh Subhash. All rights reserved. · <a href="THIRD_PARTY_NOTICES.txt" target="_blank">Third-party notices</a></p>
+    </form>
+  </dialog>
+  <script type="module" src="panel.js"></script>
+</body>
+</html>
