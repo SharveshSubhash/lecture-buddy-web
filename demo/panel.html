@@ -28,15 +28,15 @@
       <h2>Settings</h2>
 
       <fieldset class="choices">
-        <legend>Who writes your questions?</legend>
-        <label class="choice"><input type="radio" name="provider" value="webllm"><span><b>AI on this computer</b><small>Private and free. Works best with a recent graphics card. Sets itself up the first time.</small></span></label>
-        <label class="choice"><input type="radio" name="provider" value="anthropic"><span><b>Claude</b><small>Sharpest questions, on any computer. Uses your Anthropic API key.</small></span></label>
-        <label class="choice"><input type="radio" name="provider" value="openai"><span><b>Another AI service</b><small>OpenAI, or an AI you run yourself, like Ollama.</small></span></label>
-        <label class="choice"><input type="radio" name="provider" value="demo"><span><b>Sample questions</b><small>Try it out with ready-made questions. No AI needed.</small></span></label>
+        <legend>Where should the questions come from?</legend>
+        <label class="choice"><input type="radio" name="provider" value="webllm"><span><b>Lecture Buddy AI on your computer</b><small>Free and private. Nothing else to install: Lecture Buddy sets up its own AI the first time you use it, in a few minutes. Works best on newer laptops and desktops.</small></span></label>
+        <label class="choice"><input type="radio" name="provider" value="anthropic"><span><b>Claude</b><small>The smartest questions, on any computer. Needs a Claude API key from Anthropic.</small></span></label>
+        <label class="choice"><input type="radio" name="provider" value="openai"><span><b>Another AI service</b><small>For people who already use OpenAI or run their own AI.</small></span></label>
+        <label class="choice"><input type="radio" name="provider" value="demo"><span><b>Sample questions</b><small>Just looking around? Try ready-made questions.</small></span></label>
       </fieldset>
 
       <div data-for="webllm">
-        <label>Speed or quality?
+        <label>Faster or smarter?
           <select name="webllmModel"></select>
         </label>
       </div>
