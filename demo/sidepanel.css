@@ -176,3 +176,11 @@ details.tech pre { white-space: pre-wrap; word-break: break-word; background: #0
 .lang-line { margin-top: 10px; }
 .lang-line .link { margin-left: 2px; }
 details.more .hint a { color: inherit; }
+
+/* graphics-chip helper */
+.gpu-steps { margin: 10px 0 6px; padding-left: 20px; display: grid; gap: 10px; }
+.gpu-steps li span { display: block; margin-bottom: 6px; }
+.gpu-steps .btn { margin-top: 2px; }
+.problem ul.small { margin: 8px 0; padding-left: 18px; font-size: 12.5px; display: grid; gap: 6px; }
+.problem code, .gpu-steps code { font-size: 11px; word-break: break-all; }
+.gpu-status { margin: 0 0 8px; }
