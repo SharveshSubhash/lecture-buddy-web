@@ -169,3 +169,10 @@ details.tech pre { white-space: pre-wrap; word-break: break-word; background: #0
 .settings details.more > * + * { margin-top: 10px; }
 .settings label span { color: var(--text); }
 [hidden] { display: none !important; }
+
+/* Indian-language settings + welcome line */
+.choices.compact .choice { padding: 8px 10px; }
+.choices.compact .choice small { font-size: 12px; }
+.lang-line { margin-top: 10px; }
+.lang-line .link { margin-left: 2px; }
+details.more .hint a { color: inherit; }

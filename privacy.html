@@ -15,14 +15,14 @@
 <body><main>
 <p><a href="./">← Lecture Buddy</a></p>
 <h1>Privacy policy</h1>
-<p class="muted">Lecture Buddy Chrome extension and website · last updated 15 December 2026 (added: website download counter)</p>
+<p class="muted">Lecture Buddy Chrome extension and website · last updated 15 December 2026 (added: website download counter, Indian-language options)</p>
 
 <p><b>Short version:</b> the extension has no servers, no accounts and no analytics. By default everything runs inside your browser, on your computer; your data only leaves it if you connect an AI provider of your choosing, and then it goes to that provider, not to me. Separately, this website counts downloads with an anonymous, approximate location (country, rounded to ~100 km) to draw the download map. No IP addresses or personal details are stored.</p>
 
 <h2>What the extension handles, and where it goes</h2>
 <table>
   <tr><th>Data</th><th>Why</th><th>Where it goes</th></tr>
-  <tr><td>Transcript, title and current time of the YouTube video you open the panel on</td><td>To write questions about the lecture and jump to timestamps</td><td><b>On-device mode (default):</b> stays on your computer. <b>Claude API / OpenAI-compatible mode:</b> short transcript excerpts are sent to the provider you configured, under that provider's privacy terms.</td></tr>
+  <tr><td>Transcript, title and current time of the YouTube video you open the panel on</td><td>To write questions about the lecture and jump to timestamps</td><td><b>On-device mode (default):</b> stays on your computer. <b>Claude, Sarvam or another AI service:</b> short transcript excerpts are sent to the provider you chose, under that provider's privacy terms. <b>Translation helper for Indian-language lectures (optional):</b> if you turn on Bhashini (Government of India, <code>bhashini.gov.in</code>) or Sarvam Translate, transcript excerpts, the questions and your typed answers are sent to that service to be translated.</td></tr>
   <tr><td>Your answers and chat messages in the panel</td><td>To grade answers and reply</td><td>Same as above. Kept in memory only while the panel is open; not saved.</td></tr>
   <tr><td>Settings (provider, model, preferences) and any API key you enter</td><td>So you don't have to re-enter them</td><td>Stored locally with <code>chrome.storage.local</code> on your device. Never sent anywhere except the API key to its own provider.</td></tr>
   <tr><td>AI model files</td><td>To run the model on your GPU</td><td>Downloaded once from Hugging Face (<code>huggingface.co</code>) and cached in your browser. Downloading them sends a normal web request to Hugging Face; no personal data is included.</td></tr>
@@ -51,7 +51,7 @@
   <li><b>youtube.com</b>: read the video's transcript and control playback (pause, seek) for check-ins and "rewatch" links.</li>
   <li><b>sidePanel, tabs</b>: show the panel and know which YouTube video is in the active tab.</li>
   <li><b>storage, unlimitedStorage</b>: save your settings, and let the browser cache the multi-gigabyte model so it isn't downloaded again.</li>
-  <li><b>api.anthropic.com, api.openai.com, localhost</b>: only used if you choose that provider. <b>Optional access to other https sites</b> is requested only if you enter a custom API address.</li>
+  <li><b>api.anthropic.com, api.openai.com, api.sarvam.ai, localhost</b>: only used if you choose that provider. <b>meity-auth.ulcacontrib.org, dhruva-api.bhashini.gov.in</b> (Bhashini) and <b>api.sarvam.ai</b> (Sarvam Translate): only used if you turn on a translation helper for Indian-language lectures. <b>Optional access to other https sites</b> is requested only if you enter a custom API address.</li>
 </ul>
 
 <h2>Removing your data</h2>

@@ -31,6 +31,7 @@
         <legend>Where should the questions come from?</legend>
         <label class="choice"><input type="radio" name="provider" value="webllm"><span><b>Lecture Buddy AI on your computer</b><small>Free and private. Nothing else to install: Lecture Buddy sets up its own AI the first time you use it, in a few minutes. Works best on newer laptops and desktops.</small></span></label>
         <label class="choice"><input type="radio" name="provider" value="anthropic"><span><b>Claude</b><small>The smartest questions, on any computer. Needs a Claude API key from Anthropic.</small></span></label>
+        <label class="choice"><input type="radio" name="provider" value="sarvam"><span><b>Sarvam</b><small>Made in India for Indian languages: great for lectures in Hindi, Tamil, Bengali and more. Needs a Sarvam API key.</small></span></label>
         <label class="choice"><input type="radio" name="provider" value="openai"><span><b>Another AI service</b><small>For people who already use OpenAI or run their own AI.</small></span></label>
         <label class="choice"><input type="radio" name="provider" value="demo"><span><b>Sample questions</b><small>Just looking around? Try ready-made questions.</small></span></label>
       </fieldset>
@@ -44,11 +45,39 @@
         <label>API key <input name="anthropicKey" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
         <p class="hint">Kept only in this browser. Short parts of the lecture are sent to Anthropic.</p>
       </div>
+      <div data-show="sarvam-key">
+        <label>Sarvam API key <input name="sarvamKey" type="password" autocomplete="off" placeholder="from dashboard.sarvam.ai"></label>
+        <p class="hint">Kept only in this browser. Short parts of the lecture are sent to Sarvam AI. <a href="https://dashboard.sarvam.ai" target="_blank" rel="noopener">Get a key</a></p>
+      </div>
       <div data-for="openai">
         <label>Address <input name="openaiBase" placeholder="https://api.openai.com/v1"></label>
         <label>API key <input name="openaiKey" type="password" autocomplete="off" placeholder="optional for local AIs"></label>
         <label>Model <input name="openaiModel" placeholder="gpt-4o-mini"></label>
       </div>
+
+      <details class="more" id="lang-section">
+        <summary>Lectures in Indian languages</summary>
+        <label>Ask me questions in
+          <select name="quizLang">
+            <option value="video">the lecture’s language</option>
+            <option value="en">English</option>
+          </select>
+        </label>
+        <div data-for="webllm">
+          <p class="hint">Lecture Buddy AI on your computer thinks in English. For a lecture in Hindi, Tamil, Bengali or another Indian language, a translation helper turns it into English and your questions back again.</p>
+          <fieldset class="choices compact">
+            <legend>Translation helper</legend>
+            <label class="choice"><input type="radio" name="indicTranslator" value="bhashini"><span><b>Bhashini</b><small>Free, from the Government of India’s language mission. Needs a free Bhashini account.</small></span></label>
+            <label class="choice"><input type="radio" name="indicTranslator" value="sarvam"><span><b>Sarvam Translate</b><small>Covers all 22 official Indian languages. Uses your Sarvam API key.</small></span></label>
+            <label class="choice"><input type="radio" name="indicTranslator" value="off"><span><b>None</b><small>Use the lecture as it is. Questions may be weaker.</small></span></label>
+          </fieldset>
+          <div data-tr="bhashini">
+            <label>Bhashini user ID <input name="bhashiniUserId" autocomplete="off"></label>
+            <label>Bhashini API key <input name="bhashiniKey" type="password" autocomplete="off"></label>
+            <p class="hint">Sign up free at <a href="https://bhashini.gov.in/ulca/user/register" target="_blank" rel="noopener">bhashini.gov.in</a>, then copy both from <i>My profile</i>. Kept only in this browser; short parts of the lecture are sent to Bhashini.</p>
+          </div>
+        </div>
+      </details>
 
       <details class="more">
         <summary>More options</summary>
@@ -56,6 +85,7 @@
         <label>Questions per quiz <input name="questions" type="number" min="3" max="30" class="narrow"></label>
         <label>Check in while I watch, every <span><input name="checkpointMin" type="number" min="2" max="30" class="narrow"> minutes</span></label>
         <label class="row"><input name="forceCanvas" type="checkbox"> Simpler graphics (if figures look broken)</label>
+        <div data-for="sarvam"><label>Sarvam model <input name="sarvamModel" placeholder="sarvam-105b"></label></div>
         <div data-for="anthropic"><label>Claude model <input name="anthropicModel" placeholder="claude-sonnet-5-5"></label></div>
       </details>
 
