@@ -1,0 +1,53 @@
+sharveshvijayashubha@sharveshvijayashubha-Legion-5-15IRX9:~/Downloads/lecture-buddy/tracker$ npx wrangler d1 create lecture-buddy-downloads
+
+ ⛅️ wrangler 4.173.1
+────────────────────
+▲ [WARNING] `cf` 1.0 is now Cloudflare's recommended default CLI.
+
+  Use it alongside Wrangler for account and platform resource tasks, and find
+  commands in plain language.
+  For Workers, `cf` offers typed configuration and reusable builds.
+  Install globally with `npm install -g cf@latest`.
+  Preview migrating this Worker with `npx cf migrate --dry-run`.
+  Read the docs at https://developers.cloudflare.com/cf/
+
+
+✅ Successfully created DB 'lecture-buddy-downloads' in region APAC
+Created your new D1 database.
+
+To access your new D1 Database in your Worker, add the following snippet to your configuration file:
+[[d1_databases]]
+binding = "lecture_buddy_downloads"
+database_name = "lecture-buddy-downloads"
+database_id = "d38328b2-f34c-4c7b-8137-44e512e4fe12"
+
+sharveshvijayashubha@sharveshvijayashubha-Legion-5-15IRX9:~/Downloads/lecture-buddy/tracker$ npx wrangler kv namespace create DEDUPE
+
+ ⛅️ wrangler 4.173.1
+────────────────────
+▲ [WARNING] `cf` 1.0 is now Cloudflare's recommended default CLI.
+
+  Use it alongside Wrangler for account and platform resource tasks, and find
+  commands in plain language.
+  For Workers, `cf` offers typed configuration and reusable builds.
+  Install globally with `npm install -g cf@latest`.
+  Preview migrating this Worker with `npx cf migrate --dry-run`.
+  Read the docs at https://developers.cloudflare.com/cf/
+
+
+Resource location: remote 
+
+🌀 Creating namespace with title "DEDUPE"
+✨ Success!
+To access your new KV Namespace in your Worker, add the following snippet to your configuration file:
+[[kv_namespaces]]
+binding = "DEDUPE"
+id = "653470a2955a46639dada2c668573507"
+sharveshvijayashubha@sharveshvijayashubha-Legion-5-15IRX9:~/Downloads/lecture-buddy/tracker$ 
+
+
+salt secret for buddy tracker
+b8d40124a9d353794fef89626682e7d60c65dc6dac5f76cb5bf2fbaa87f4a98c
+
+
+https://lecture-buddy-tracker.sharvesh.workers.dev
